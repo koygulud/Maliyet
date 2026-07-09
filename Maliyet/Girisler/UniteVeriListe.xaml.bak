@@ -1,0 +1,159 @@
+﻿<dxb:BarManager xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars" 
+             xmlns:dxr="http://schemas.devexpress.com/winfx/2008/xaml/ribbon"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors" 
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"  
+ 
+          xmlns:local="clr-namespace:Maliyet" x:Class="Maliyet.Girisler.UniteVeriListe" 
+             mc:Ignorable="d"  
+ 
+             d:DesignHeight="1024" d:DesignWidth="768" Loaded="UserControl_Loaded">
+    <dxb:BarManager.Resources>
+        <ResourceDictionary>
+
+            <Storyboard x:Key="expandStoryboard">
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" 
+            		To="1.12" Duration="0:0:0.120" />
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" 
+            		To="1.12" Duration="0:0:0.120" />
+            </Storyboard>
+            <!-- This storyboard will make the image revert to its original size -->
+            <Storyboard x:Key="shrinkStoryboard">
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" 
+            		To="1" Duration="0:0:0.120" />
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" 
+            		To="1" Duration="0:0:0.120" />
+            </Storyboard>
+            <LinearGradientBrush x:Key="LightBrush" StartPoint="0,0" EndPoint="0,1">
+                <LinearGradientBrush.GradientStops>
+                    <GradientStopCollection>
+                        <GradientStop Color="#FFF" Offset="0.0" />
+                        <GradientStop Color="#EEE" Offset="1.0" />
+                    </GradientStopCollection>
+                </LinearGradientBrush.GradientStops>
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="SolidBorderBrush" Color="#888" />
+
+
+            <DataTemplate x:Key="barImageNavigationLeftFrame">
+                <Image Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+
+            <DataTemplate x:Key="barImageNavigationLeft">
+                <Image Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+
+            <DataTemplate x:Key="barImageNavigationRight">
+                <Image Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+            <DataTemplate x:Key="barImageNavigationRightFrame">
+                <Image Grid.Row="0" Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+
+        </ResourceDictionary>
+    </dxb:BarManager.Resources>
+    <dxb:BarManager.Items>
+        <dxb:BarButtonItem x:Name="NewCommandBarButtonItem" Content="Yeni" ItemClick="NewCommandBarButtonItem_ItemClick" LargeGlyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/actions/new_32x32.png" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/actions/new_16x16.png" />
+        <dxb:BarButtonItem x:Name="EditCommandBarButtonItem" Content="Duzenle" ItemClick="EditCommandBarButtonItem_ItemClick" LargeGlyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/edit/edit_32x32.png" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/edit/edit_16x16.png" />
+        <dxb:BarButtonItem x:Name="DeleteCommandBarButtonItem" Content="Sil" ItemClick="DeleteCommandBarButtonItem_ItemClick" LargeGlyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/edit/delete_32x32.png" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/edit/delete_16x16.png" />
+
+        <dxb:BarButtonItem Content="Excel'e Aktar" x:Name="btnExcel" ItemClick="btnExcel_Click_1" LargeGlyph="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Export/ExportToXLS_32x32.png" />
+        <dxb:BarButtonItem Content="Yazdır" x:Name="btnPrint" ItemClick="btnPrint_ItemClick" LargeGlyph="pack://application:,,,/Maliyet;component/Images/Icons/print-32x32.png" />
+        <dxb:BarButtonItem Content="Yenile" x:Name="btnRefresh" ItemClick="btnRefresh_ItemClick" LargeGlyph="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Actions/Refresh2_32x32.png" />
+
+
+
+    </dxb:BarManager.Items>
+
+    <DockPanel>
+        <dxr:RibbonControl x:Name="ribbonControlDagitimHazirlik" RibbonStyle="Office2010" DockPanel.Dock="Top" AllowCustomization="False" ShowApplicationButton="False" ToolbarShowCustomizationButton="False" ToolbarShowMode="Hide" RibbonTitleBarVisibility="Collapsed">
+            <dxr:RibbonPageCategory x:Name="categorySevkiyat" 
+				Caption="Ünite Veri Listesi">
+                <dxr:RibbonPage>
+                 
+                        <dxr:RibbonPageGroup>
+                            <dxb:BarButtonItemLink BarItemName="NewCommandBarButtonItem" />
+                            <dxb:BarButtonItemLink BarItemName="EditCommandBarButtonItem" />
+                            <dxb:BarButtonItemLink BarItemName="DeleteCommandBarButtonItem" />
+                            <dxb:BarItemLinkSeparator />
+                            <dxb:BarButtonItemLink BarItemName="btnExcel" />
+                            <dxb:BarButtonItemLink BarItemName="btnPrint" />
+                            <dxb:BarButtonItemLink BarItemName="btnRefresh" />
+
+                        </dxr:RibbonPageGroup>
+                   
+                </dxr:RibbonPage>
+            </dxr:RibbonPageCategory>
+        </dxr:RibbonControl>
+        <dxdo:DockLayoutManager Grid.Row="1" x:Name="DockManager">
+            <dxdo:LayoutGroup Orientation="Vertical">
+                <dxdo:LayoutPanel ShowPinButton="False" Caption="Ünite" ShowCloseButton="False">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <dxg:GridControl Name="gridControlHeader" ShowBorder="False">
+                            <dxg:GridControl.Columns>
+                                <dxg:GridColumn FieldName="LOGICALREF" Visible="False">
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="EMCENTERLOGICALREF" Visible="False">
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="EMCENTERREF" Visible="False">
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="KOD" Header="Ünite Kodu">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings />
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="AD" Header="Ünite Adı">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings />
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                 
+                                <dxg:GridColumn FieldName="TOPLAM_HIZMET_MIKTAR" Header="Toplam Hizmet Miktar">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings MaskType="Numeric" />
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="GECERLI_AY_SAYI" Header="Geçerli Ay Sayı">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:TextEditSettings MaskType="Numeric" />
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                                <dxg:GridColumn FieldName="AUTO" Header="Otomatik" AllowEditing="true">
+                                    <dxg:GridColumn.EditSettings>
+                                        <dxe:CheckEditSettings />
+                                    </dxg:GridColumn.EditSettings>
+                                </dxg:GridColumn>
+                            </dxg:GridControl.Columns>
+                            <dxg:GridControl.TotalSummary>
+                                <dxg:GridSummaryItem SummaryType="Count" Alignment="Right" />
+                            </dxg:GridControl.TotalSummary>
+                            <dxg:GridControl.GroupSummary>
+                                <dxg:GridSummaryItem SummaryType="Count" />
+                            </dxg:GridControl.GroupSummary>
+                            <dxg:GridControl.View>
+                                <dxg:TableView Name="tableViewHeader" AllowEditing="False" ShowAutoFilterRow="True" ShowFixedTotalSummary="True" AllowPerPixelScrolling="True" CellValueChanged="tableViewHeader_CellValueChanged">
+                                    <dxg:TableView.RowCellMenuCustomizations>
+                                        <dxb:BarButtonItem Content="Yeni" ItemClick="NewCommandBarButtonItem_ItemClick" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/actions/new_16x16.png" />
+                                        <dxb:BarButtonItem Content="Düzenle" ItemClick="EditCommandBarButtonItem_ItemClick" CommandParameter="{Binding Row.Row}" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/edit/edit_16x16.png" />
+                                        <dxb:BarButtonItem Content="Sil" ItemClick="DeleteCommandBarButtonItem_ItemClick" CommandParameter="{Binding Row.Row}" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/edit/delete_16x16.png" />
+                                        <dxb:BarButtonItem Content="Yenile" ItemClick="btnRefresh_ItemClick" Glyph="pack://application:,,,/DevExpress.Images.v16.2;component/images/actions/refresh_16x16.png" />
+                                    </dxg:TableView.RowCellMenuCustomizations>
+                                </dxg:TableView>
+                            </dxg:GridControl.View>
+                        </dxg:GridControl>
+                    </Grid>
+                </dxdo:LayoutPanel>
+                
+            </dxdo:LayoutGroup>
+        </dxdo:DockLayoutManager>
+    </DockPanel>
+</dxb:BarManager>

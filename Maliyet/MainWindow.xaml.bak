@@ -1,0 +1,324 @@
+﻿<dxr:DXRibbonWindow xmlns:dxn="http://schemas.devexpress.com/winfx/2008/xaml/navbar" 
+                  
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  
+	xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxr="http://schemas.devexpress.com/winfx/2008/xaml/ribbon"
+    xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars"
+    xmlns:dxbh="http://schemas.devexpress.com/winfx/2008/xaml/bars/internal"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxd="http://schemas.devexpress.com/winfx/2008/xaml/docking"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"  
+     x:Class="Maliyet.MainWindow"
+     Title="Maliyet" 
+     Loaded="DXRibbonWindow_Loaded" WindowState="Maximized">
+   
+
+    <dxb:BarManager x:Name="barManager">
+
+        <dxb:BarManager.Items>
+
+    
+            
+  
+
+        </dxb:BarManager.Items>
+
+
+
+        <DockPanel>
+            <dxr:RibbonControl x:Name="RibbonMain" RibbonStyle="Office2010" DockPanel.Dock="Top" IsMinimized="false" IsHitTestVisible="True" AllowCustomization="False" ShowApplicationButton="False" ToolbarShowCustomizationButton="False" ToolbarShowMode="Hide" RibbonTitleBarVisibility="Collapsed">
+
+                <dxr:RibbonControl.ToolbarItemLinks>
+
+                </dxr:RibbonControl.ToolbarItemLinks>
+                <dxr:RibbonDefaultPageCategory>
+                    <!--<dxr:RibbonPage x:Name="ribEkim" Caption="Genel İşlemler">
+                      
+                        
+                    </dxr:RibbonPage>-->
+                </dxr:RibbonDefaultPageCategory>
+            </dxr:RibbonControl>
+            <dxr:RibbonStatusBarControl Height="35" DockPanel.Dock="Bottom">
+                <dxr:RibbonStatusBarControl.LeftItemLinks>
+                   
+
+
+                </dxr:RibbonStatusBarControl.LeftItemLinks>
+                <dxr:RibbonStatusBarControl.RightItemLinks>
+                   
+
+
+                </dxr:RibbonStatusBarControl.RightItemLinks>
+            </dxr:RibbonStatusBarControl>
+            <dxd:DockLayoutManager x:Name="dockLayoutManager">
+                <dxd:LayoutGroup Orientation="Horizontal">
+                    <dxd:LayoutPanel ShowCloseButton="False" x:Name="LayoutMenu" AllowClose="False" ItemWidth="200" Caption="Menü" AllowHide="True">
+                        <dxn:NavBarControl x:Name="navBar" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="1">
+                            <dxn:NavBarControl.Groups>
+                         
+                              
+                                <dxn:NavBarGroup Header="İşlemler">
+                                    <dxn:NavBarItem Content="Maliyet Dönemleri" Click="NavBarItem_Click_2" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Scheduling/Calendar_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem Content="Maliyet Rapor" Click="NavBarItem_Click_3" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Ana Ünitelere Atanan Dönemsel Miktarlar" Click="NavBarItem_Click_5" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem Content="Özet Rapor" IsVisible="False" Click="NavBarItem_Click_Ozet" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Giderlerin Ana Ünitelere Dağıtımı" Click="NavBarItem_Click_Maliyet" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Chart/PieLabelsDataLabels_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Maliyet Çalıştırma" Click="NavBarItem_Click_MaliyetCalistirma" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Chart/PieLabelsDataLabels_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                </dxn:NavBarGroup>
+                                <dxn:NavBarGroup Header="Raporlar">
+                                    <dxn:NavBarItem Content="Veri Girişi Yapılmayan Üniteler" Click="NavBarItem_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Parameters_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Kategori Bazlı Tutar Dengesi" Click="NavBarItemKategoriTutar_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Parameters_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Üretim Maliyeti Birim Analizi" Click="NavBarItemKategoribirimAnaliz_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Parameters_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem Content="Ürün Maliyet" Click="NavBarItem_Click_FideMaliyet" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Dönem İçi Sarflar" Click="NavBarItem_Click_DonemIcıSarf" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Ünite Giderlerinin Kalemlere Dağılımı" Click="NavBarItem_Click_UniteGiderKalemDagilim" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                  
+                                    <dxn:NavBarItem Content="Aylık Ekim Raporu" Click="NavBarItem_Click_AylikEkimRapor" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Aylık Hammadde Maliyet Raporu" Click="NavBarItem_Click_HammaddeMaliyetRapor" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Aylık Hammadde Miktar Balansı" Click="NavBarItem_Click_HammaddeMiktarBalansRapor" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Aylık Fide Maliyet Raporu" Click="NavBarItem_Click_FideMaliyetRapor" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemMaliyetHesap" Content="Maliyet Hesap Kontrol" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemMaliyetHesap_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemIcmalRapor" Content="İcmal Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemIcmalRapor_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem x:Name="BarItemDezenfekteRapor" Content="Dezenfekte Edilen Tohum Viol Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemDezenfekteRapor_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem x:Name="BarItemUniteMiktarGirisleri" Content="Ünite Miktar Girişleri Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemMiktarGiris_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemHammaddeSarf" Content="Hammadde Üretime Sarf Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemSarfRaporu_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemUniteEnvanter" Content="Envanter Giriş+Çıkış Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemUniteEnvanter_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem x:Name="BarItemUniteDurus" Content="Duruş Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemUniteDurus_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemSatisMaliyet" Content="Satış Maliyet Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemSatisMaliyet_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemDonemSonuMaliyet" Content="Dönem Sonu Maliyet Raporu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Reports/Report_32x32.png" Click="BarItemDonemSonuMaliyet_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                </dxn:NavBarGroup>
+                                    <dxn:NavBarGroup Header="Girişler">
+                                    <dxn:NavBarItem x:Name="BarItemUniteVeri" Content="Ünite Veri Girişi" Click="BarItemUniteVeri_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemUniteKalem" Content="Ünite Kalem Girişi" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemUniteKalem_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemUniteDepo" Content="Ünite Depo Girişi" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemUniteDepo_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemUniteKatsayi" Content="Ünite Katsayı Girişi" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemUniteKatsayi_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+ 
+
+
+                                </dxn:NavBarGroup>
+                                <dxn:NavBarGroup Header="Tanımlar">
+                                    <dxn:NavBarItem x:Name="BarItemFaaliyet" Content="Faaliyet" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemFaaliyet_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemAltFaaliyet" Content="Alt Faaliyet" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemAltFaaliyet_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemUrunGrup" Content="Ürün Grubu" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemUrunGrup_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemUnite" Content="Ünite" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemUnite_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                   
+                                    <dxn:NavBarItem Content="Ünite Tip" x:Name="BarItemUniteTip" Click="BarItemUniteTip_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Kaynak - Hedef Ünite" x:Name="BarItemKaynakUnite" Click="BarItemHedefKaynak_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemAltUnite" Content="Ana Ünite Tip" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemAltUnite_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemDegiskenTip" Content="Değişken Hesap Tip" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemDegiskenTip_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem x:Name="BarItemSabitTip" Content="Sabit Hesap Tip" Click="BarItemSabitTip_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Depo" x:Name="BarItemDepo" Click="BarItemDepo_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Recete" x:Name="BarItemKalem" Click="BarItemKalem_Click" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Operasyon Tanımları" x:Name="BarItemSafha" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemSafha_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <dxn:NavBarItem Content="Rota Tanımları" x:Name="BarItemRota" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemRota_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+
+                                    <dxn:NavBarItem x:Name="BarItemYarimamul" Content="Aylık Ekim Düzeltme" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png" Click="BarItemYarimamul_Click">
+                                        <dxn:NavBarItem.ImageSettings>
+                                            <dxn:ImageSettings Width="32" Height="32" />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>
+                                    <!--<dxn:NavBarItem   Content="Kalem Safha" x:Name="BarItemKalemSafha" ImageSource="pack://application:,,,/DevExpress.Images.v16.2;component/Images/Edit/Edit_32x32.png"  Click="BarItemKalemSafha_Click"  >
+                                        <dxn:NavBarItem.ImageSettings >
+                                            <dxn:ImageSettings Width="32" Height="32"  />
+                                        </dxn:NavBarItem.ImageSettings>
+                                    </dxn:NavBarItem>-->
+                                     
+                                                    
+                                </dxn:NavBarGroup>
+                               
+                            </dxn:NavBarControl.Groups>
+                            <dxn:NavBarControl.View>
+                                <dxn:SideBarView AnimateGroupExpansion="False" />
+                            </dxn:NavBarControl.View>
+                        </dxn:NavBarControl>
+                    </dxd:LayoutPanel>
+                    <dxd:DocumentGroup ItemWidth="*" x:Name="mdiContainer" AllowFloat="False" MDIStyle="Tabbed" DestroyContentOnTabSwitching="True" ShowTabForSinglePage="True" TabHeaderLayoutType="Trim" Orientation="Horizontal" SelectedTabIndex="0" CaptionLocation="Bottom" ClosePageButtonShowMode="InActiveTabPageAndTabControlHeader" ClosingBehavior="ImmediatelyRemove" FloatOnDoubleClick="False" LastChildFill="False">
+                        <dxd:DocumentGroup.ItemsAppearance>
+                            <dxd:Appearance />
+                        </dxd:DocumentGroup.ItemsAppearance>
+                    </dxd:DocumentGroup>
+
+                </dxd:LayoutGroup>
+
+            </dxd:DockLayoutManager>
+
+        </DockPanel>
+    </dxb:BarManager>
+</dxr:DXRibbonWindow>

@@ -1,0 +1,34 @@
+﻿<dx:DXWindow xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors" 
+     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    x:Class="Maliyet.Tanımlar.RotaKayit"
+    Title="Rota Kayıt"  Height="150" WindowStartupLocation="CenterScreen" Width="350" Loaded="DXWindow_Loaded">
+    <dxlc:LayoutControl  >
+        <dxlc:LayoutGroup Orientation="Vertical">
+                <dxlc:LayoutGroup Orientation="Vertical">
+                    <dxlc:LayoutItem Label="Kod">
+                        <dxe:TextEdit x:Name="txtKod"/>
+                    </dxlc:LayoutItem>
+                    <dxlc:LayoutItem Label="Ad">
+                    <dxe:TextEdit x:Name="txtAd"/>
+                </dxlc:LayoutItem>
+            
+            </dxlc:LayoutGroup>
+                <dxlc:LayoutGroup>
+                    <dxlc:LayoutItem  >
+                        <Button  Height="30" Content="Vazgeç" Click="BtnVazgec_Click" />
+                    </dxlc:LayoutItem>
+                    <dxlc:LayoutItem  >
+                    <Button Height="30" Content="Kaydet"  Click="BtnKaydet_Click" />
+                    </dxlc:LayoutItem>
+                </dxlc:LayoutGroup>
+            </dxlc:LayoutGroup>
+    </dxlc:LayoutControl>
+
+
+
+
+</dx:DXWindow>

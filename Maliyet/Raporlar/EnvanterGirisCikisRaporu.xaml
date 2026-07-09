@@ -1,0 +1,183 @@
+﻿<dxb:BarManager xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dxdo="http://schemas.devexpress.com/winfx/2008/xaml/docking"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars" 
+             xmlns:dxr="http://schemas.devexpress.com/winfx/2008/xaml/ribbon"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+			 xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol" 
+             xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid" 
+             xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors" 
+             xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"  
+ 
+          xmlns:local="clr-namespace:Maliyet" x:Class="Maliyet.EnvanterGirisCikisRaporu" 
+             mc:Ignorable="d"  
+ 
+             d:DesignHeight="1024" d:DesignWidth="768" Loaded="UserControl_Loaded">
+    <dxb:BarManager.Resources>
+        <ResourceDictionary>
+
+            <Storyboard x:Key="expandStoryboard">
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" 
+            		To="1.12" Duration="0:0:0.120" />
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" 
+            		To="1.12" Duration="0:0:0.120" />
+            </Storyboard>
+            <!-- This storyboard will make the image revert to its original size -->
+            <Storyboard x:Key="shrinkStoryboard">
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" 
+            		To="1" Duration="0:0:0.120" />
+                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" 
+            		To="1" Duration="0:0:0.120" />
+            </Storyboard>
+            <LinearGradientBrush x:Key="LightBrush" StartPoint="0,0" EndPoint="0,1">
+                <LinearGradientBrush.GradientStops>
+                    <GradientStopCollection>
+                        <GradientStop Color="#FFF" Offset="0.0" />
+                        <GradientStop Color="#EEE" Offset="1.0" />
+                    </GradientStopCollection>
+                </LinearGradientBrush.GradientStops>
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="SolidBorderBrush" Color="#888" />
+
+
+            <DataTemplate x:Key="barImageNavigationLeftFrame">
+                <Image Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+
+            <DataTemplate x:Key="barImageNavigationLeft">
+                <Image Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+
+            <DataTemplate x:Key="barImageNavigationRight">
+                <Image Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+            <DataTemplate x:Key="barImageNavigationRightFrame">
+                <Image Grid.Row="0" Width="24" Height="24" Stretch="Fill" />
+            </DataTemplate>
+
+        </ResourceDictionary>
+    </dxb:BarManager.Resources>
+    <dxb:BarManager.Items>
+        <dxb:BarButtonItem ItemClick="btnAdd_Click" x:Name="btnAdd" IsVisible="False" Content="Ekle" GlyphSize="Large" GlyphAlignment="Top" LargeGlyph="pack://application:,,,/DevExpress.Images.v19.2;component/Images/Actions/Add_32x32.png" />
+
+
+
+        <dxb:BarButtonItem Content="Excel'e Aktar" x:Name="btnExcel" ItemClick="btnExcel_Click_1" LargeGlyph="pack://application:,,,/DevExpress.Images.v19.2;component/Images/Export/ExportToXLS_32x32.png" />
+        <dxb:BarButtonItem Content="Yazdır" x:Name="btnPrint" ItemClick="btnPrint_ItemClick" LargeGlyph="pack://application:,,,/Maliyet;component/Images/Icons/print-32x32.png" />
+        <dxb:BarButtonItem Content="Yenile" x:Name="btnRefresh" ItemClick="btnRefresh_ItemClick" LargeGlyph="pack://application:,,,/DevExpress.Images.v19.2;component/Images/Actions/Refresh2_32x32.png" />
+        <dxb:BarStaticItem Content="Periyod" x:Name="btnPeriyod"></dxb:BarStaticItem>
+        <dxb:BarEditItem Name="barRadioComboboxPeriod" EditWidth="80" EditValueChanged="radioComboboxIslem_EditValueChanged">
+            <dxb:BarEditItem.EditSettings>
+                <dxe:ComboBoxEditSettings Name="radioComboboxPeriod" IsTextEditable="False">
+
+                </dxe:ComboBoxEditSettings>
+            </dxb:BarEditItem.EditSettings>
+        </dxb:BarEditItem>
+
+        <dxb:BarStaticItem Content="Versiyon" x:Name="btnVersiyon"></dxb:BarStaticItem>
+        <dxb:BarEditItem Name="barRadioComboboxVersiyon" EditWidth="80"  >
+            <dxb:BarEditItem.EditSettings>
+                <dxe:ComboBoxEditSettings Name="radioComboboxVersiyon" IsTextEditable="False">
+                </dxe:ComboBoxEditSettings>
+            </dxb:BarEditItem.EditSettings>
+        </dxb:BarEditItem>
+
+
+    </dxb:BarManager.Items>
+
+    <DockPanel>
+        <dxr:RibbonControl x:Name="ribbonControlDagitimHazirlik" RibbonStyle="Office2010" DockPanel.Dock="Top" AllowCustomization="False" ShowApplicationButton="False" ToolbarShowCustomizationButton="False" ToolbarShowMode="Hide" RibbonTitleBarVisibility="Collapsed">
+            <dxr:RibbonPageCategory x:Name="categorySevkiyat" 
+				Caption="Raporlama">
+                <dxr:RibbonPage>
+                    <dxr:RibbonPageGroup>
+                        <dxb:BarButtonItemLink BarItemName="btnExcel" />
+                        <dxb:BarButtonItemLink BarItemName="btnPrint" />
+                        <dxb:BarButtonItemLink BarItemName="btnRefresh" />
+                        <dxb:BarStaticItemLink BarItemName="btnPeriyod"></dxb:BarStaticItemLink>
+                        <dxb:BarEditItemLink BarItemName="barRadioComboboxPeriod" />
+                        <dxb:BarItemLinkSeparator  ></dxb:BarItemLinkSeparator>
+                        <dxb:BarStaticItemLink BarItemName="btnVersiyon"></dxb:BarStaticItemLink>
+                        <dxb:BarEditItemLink BarItemName="barRadioComboboxVersiyon" />
+                         
+
+                    </dxr:RibbonPageGroup>
+                </dxr:RibbonPage>
+            </dxr:RibbonPageCategory>
+        </dxr:RibbonControl>
+        <dxdo:DockLayoutManager Grid.Row="1" x:Name="DockManager">
+
+
+
+            <dxdo:LayoutGroup>
+                <dxdo:TabbedGroup x:Name="tabView" Grid.Row="0" Padding="0" SelectedItemChanged="tabView_SelectedItemChanged" SelectedTabIndex="0">
+                    <dxdo:LayoutPanel Name="pnlSatinAlma" Caption="Bağlantısız Üniteler" ShowPinButton="False" ShowCloseButton="False">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+
+                            </Grid.RowDefinitions>
+                            <dxg:GridControl Grid.Row="0" x:Name="gridControlHeader" AutoGenerateColumns="AddNew">
+                                <dxg:GridControl.Columns>
+                                
+                                    <dxg:GridColumn FieldName="Kalem Kodu" VisibleIndex="1">
+
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="Kalem Adı" VisibleIndex="2">
+
+                                    </dxg:GridColumn>
+
+                                    <dxg:GridColumn FieldName="Miktar" VisibleIndex="3">
+                                        <dxg:GridColumn.EditSettings>
+                                            <dxe:TextEditSettings MaskType="Numeric" 
+                        		              Mask="n4" MaskUseAsDisplayFormat="True" DisplayFormat="n4" />
+                                        </dxg:GridColumn.EditSettings>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="Ekim No" Header="Ekim No" VisibleIndex="4">
+
+                                    </dxg:GridColumn>
+                                   
+
+                                    <dxg:GridColumn FieldName="Tutar" VisibleIndex="6">
+                                        <dxg:GridColumn.EditSettings>
+                                            <dxe:TextEditSettings MaskType="Numeric" 
+                        		              Mask="c" MaskUseAsDisplayFormat="True" DisplayFormat="c" MaskCulture="tr-TR" />
+                                        </dxg:GridColumn.EditSettings>
+                                    </dxg:GridColumn>
+
+                                  
+
+                                </dxg:GridControl.Columns>
+
+                                <dxg:GridControl.View>
+                                    <dxg:TableView x:Name="tableViewHeader" ShowTotalSummary="True" ShowAutoFilterRow="True" NewItemRowPosition="None" />
+
+                                </dxg:GridControl.View>
+
+
+                                <dxg:GridControl.GroupSummary>
+                                    <dxg:GridSummaryItem FieldName="Tutar" DisplayFormat="Tutar: {0:c2}" SummaryType="Sum" />
+                              
+
+                                </dxg:GridControl.GroupSummary>
+                                <dxg:GridControl.TotalSummary>
+                                    <dxg:GridSummaryItem FieldName="Kalem Kodu" SummaryType="Count" ShowInColumn="Kalem Kodu" />
+                                    <dxg:GridSummaryItem FieldName="Tutar" DisplayFormat="Tutar: {0:c2}" SummaryType="Sum" />
+
+                                </dxg:GridControl.TotalSummary>
+
+
+
+
+                            </dxg:GridControl>
+                        </Grid>
+                    </dxdo:LayoutPanel>
+
+                </dxdo:TabbedGroup>
+            </dxdo:LayoutGroup>
+
+        </dxdo:DockLayoutManager>
+    </DockPanel>
+</dxb:BarManager>

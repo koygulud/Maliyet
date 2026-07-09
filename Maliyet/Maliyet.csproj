@@ -1,0 +1,784 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{581E2328-C8FA-4C6A-9063-21E285053760}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Maliyet</RootNamespace>
+    <AssemblyName>Maliyet</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <TargetFrameworkProfile>
+    </TargetFrameworkProfile>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\x86\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Accessibility" />
+    <Reference Include="DevExpress.BonusSkins.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
+    <Reference Include="DevExpress.Charts.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Data.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Images.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Office.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.PivotGrid.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Pdf.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.RichEdit.v19.2.Export, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Printing.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.RichEdit.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Sparkline.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Utils.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Utils.v19.2.UI, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.CodeView.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Core.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Docking.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Grid.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Grid.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Layout.v19.2.Core, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="devexpress.xpf.layoutcontrol.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Mvvm.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.NavBar.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.PivotGrid.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Printing.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.Xpf.Ribbon.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.XtraCharts.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.XtraEditors.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.XtraPrinting.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.CodeParser.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DevExpress.XtraReports.v19.2, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
+    <Reference Include="DevExpress.XtraReports.v19.2.Extensions, Version=19.2.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationUI, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="ReachFramework">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Data">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Data.Services.Client">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Deployment">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Drawing">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Printing">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Windows.Forms">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Xml">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Core">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Xml.Linq">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Data.DataSetExtensions">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="UIAutomationProvider">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="UIAutomationTypes">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="WindowsBase">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="PresentationCore">
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="PresentationFramework">
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Command.cs" />
+    <Compile Include="Connection.cs" />
+    <Compile Include="FideMaliyetSorgu.xaml.cs">
+      <DependentUpon>FideMaliyetSorgu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="DXSplashScreen\LoadingWindow.xaml.cs">
+      <DependentUpon>LoadingWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\ItemRange.xaml.cs">
+      <DependentUpon>ItemRange.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\Parametreler.xaml.cs">
+      <DependentUpon>Parametreler.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Islemler\frmEkimHareketDetay.xaml.cs">
+      <DependentUpon>frmEkimHareketDetay.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Islemler\MaliyetSihirbaz.xaml.cs">
+      <DependentUpon>MaliyetSihirbaz.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Logging.cs" />
+    <Compile Include="Raporlar\GunlukKontrolRaporu.xaml.cs">
+      <DependentUpon>GunlukKontrolRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\IcmalRaporuDetay.xaml.cs">
+      <DependentUpon>IcmalRaporuDetay.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\IcmalRaporuDialog.xaml.cs">
+      <DependentUpon>IcmalRaporuDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\RecetesizUrunGrupDialog.xaml.cs">
+      <DependentUpon>RecetesizUrunGrupDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\UniteKatsayiListe.xaml.cs">
+      <DependentUpon>UniteKatsayiListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\PeriodDialog.xaml.cs">
+      <DependentUpon>PeriodDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="GOLDSONDataSet.cs">
+      <DependentUpon>GOLDSONDataSet.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="GOLDSONDataSet.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>GOLDSONDataSet.xsd</DependentUpon>
+    </Compile>
+    <Compile Include="Islemler\AnaUniteAtananDonemselMiktar.xaml.cs">
+      <DependentUpon>AnaUniteAtananDonemselMiktar.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Islemler\GiderAnaUniteDagitim.xaml.cs">
+      <DependentUpon>GiderAnaUniteDagitim.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ML_004_ICMAL.cs">
+      <DependentUpon>Maliyet.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ML_004_ICMAL_PERIOD.cs">
+      <DependentUpon>Maliyet.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ML_004_ICMAL_PERIOD_DETAY.cs">
+      <DependentUpon>Maliyet.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Pivot.xaml.cs">
+      <DependentUpon>Pivot.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Maliyet.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Maliyet.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Maliyet.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Maliyet.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Maliyet.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Maliyet.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="MaliyetSorgu.xaml.cs">
+      <DependentUpon>MaliyetSorgu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="FrmPeriod.xaml.cs">
+      <DependentUpon>FrmPeriod.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\UniteVeriKayit.xaml.cs">
+      <DependentUpon>UniteVeriKayit.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\UniteVeriListe.xaml.cs">
+      <DependentUpon>UniteVeriListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\UniteDepoListe.xaml.cs">
+      <DependentUpon>UniteDepoListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Girisler\UniteKalemListe.xaml.cs">
+      <DependentUpon>UniteKalemListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Islemler\AylikMaliyetHesaplama.xaml.cs">
+      <DependentUpon>AylikMaliyetHesaplama.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\DonemSonuMaliyetRaporu.xaml.cs">
+      <DependentUpon>DonemSonuMaliyetRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\SatisMaliyetRaporu.xaml.cs">
+      <DependentUpon>SatisMaliyetRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\DurusRaporu.xaml.cs">
+      <DependentUpon>DurusRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\EnvanterGirisCikisRaporu.xaml.cs">
+      <DependentUpon>EnvanterGirisCikisRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\HammaddeUretimeSarf.xaml.cs">
+      <DependentUpon>HammaddeUretimeSarf.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\UretimMaliyetiBirimAnalizi.xaml.cs">
+      <DependentUpon>UretimMaliyetiBirimAnalizi.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\KategoriBazliTutarDengesi.xaml.cs">
+      <DependentUpon>KategoriBazliTutarDengesi.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\IcmalRaporu.xaml.cs">
+      <DependentUpon>IcmalRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\AylikMaliyetHesapKontrol.xaml.cs">
+      <DependentUpon>AylikMaliyetHesapKontrol.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\AylikHammaddeMiktarBalansi.xaml.cs">
+      <DependentUpon>AylikHammaddeMiktarBalansi.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\AylikHammaddeMaliyetRaporu.xaml.cs">
+      <DependentUpon>AylikHammaddeMaliyetRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\BaglantisizUniteler.xaml.cs">
+      <DependentUpon>BaglantisizUniteler.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\AylikEkimRaporu.xaml.cs">
+      <DependentUpon>AylikEkimRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\AylikFideMaliyetRaporu.xaml.cs">
+      <DependentUpon>AylikFideMaliyetRaporu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\GiderlerinKalemlereDagilimi.xaml.cs">
+      <DependentUpon>GiderlerinKalemlereDagilimi.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\DonemIciSarflar.xaml.cs">
+      <DependentUpon>DonemIciSarflar.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Raporlar\UniteGiderKalemDagilim.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Raporlar\UniteGiderKalemDagilim.Designer.cs">
+      <DependentUpon>UniteGiderKalemDagilim.cs</DependentUpon>
+    </Compile>
+    <Compile Include="StaticMethods.cs" />
+    <Compile Include="Tanımlar\AylıkEkimDüzeltme.xaml.cs">
+      <DependentUpon>AylıkEkimDüzeltme.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\UniteKaynakListe.xaml.cs">
+      <DependentUpon>UniteKaynakListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\ReceteKayit.xaml.cs">
+      <DependentUpon>ReceteKayit.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\RotaKayit.xaml.cs">
+      <DependentUpon>RotaKayit.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\RotaListe.xaml.cs">
+      <DependentUpon>RotaListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\OperasyonKayit.xaml.cs">
+      <DependentUpon>OperasyonKayit.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\OperasyonListe.xaml.cs">
+      <DependentUpon>OperasyonListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\KalemKayit.xaml.cs">
+      <DependentUpon>KalemKayit.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\ReceteListe.xaml.cs">
+      <DependentUpon>ReceteListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\UniteListe.xaml.cs">
+      <DependentUpon>UniteListe.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Tanımlar\MaliyetDonemleri.xaml.cs">
+      <DependentUpon>MaliyetDonemleri.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="sqlText.cs" />
+    <Compile Include="Tanımlar\UniteKayit.xaml.cs">
+      <DependentUpon>UniteKayit.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="Properties\licenses.licx" />
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Raporlar\UniteGiderKalemDagilim.resx">
+      <DependentUpon>UniteGiderKalemDagilim.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <None Include="app.config">
+      <SubType>Designer</SubType>
+    </None>
+    <EntityDeploy Include="Maliyet.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>Maliyet.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <None Include="GOLDSONDataSet.xsc">
+      <DependentUpon>GOLDSONDataSet.xsd</DependentUpon>
+    </None>
+    <None Include="GOLDSONDataSet.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>GOLDSONDataSet.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="GOLDSONDataSet.xss">
+      <DependentUpon>GOLDSONDataSet.xsd</DependentUpon>
+    </None>
+    <None Include="Maliyet.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>Maliyet.edmx</DependentUpon>
+      <LastGenOutput>Maliyet.Context.cs</LastGenOutput>
+    </None>
+    <None Include="Maliyet.edmx.diagram">
+      <DependentUpon>Maliyet.edmx</DependentUpon>
+    </None>
+    <None Include="Maliyet.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>Maliyet.edmx</DependentUpon>
+      <LastGenOutput>Maliyet.cs</LastGenOutput>
+    </None>
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="FideMaliyetSorgu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="DXSplashScreen\LoadingWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Girisler\ItemRange.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\Parametreler.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Islemler\frmEkimHareketDetay.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Islemler\MaliyetSihirbaz.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Raporlar\GunlukKontrolRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\IcmalRaporuDetay.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\IcmalRaporuDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Raporlar\RecetesizUrunGrupDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\UniteKatsayiListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\PeriodDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Islemler\AnaUniteAtananDonemselMiktar.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Islemler\GiderAnaUniteDagitim.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Pivot.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="MaliyetSorgu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="FrmPeriod.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\UniteVeriKayit.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\UniteVeriListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\UniteDepoListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Girisler\UniteKalemListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Islemler\AylikMaliyetHesaplama.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\DonemSonuMaliyetRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\SatisMaliyetRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\DurusRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\EnvanterGirisCikisRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\HammaddeUretimeSarf.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\UretimMaliyetiBirimAnalizi.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\KategoriBazliTutarDengesi.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\IcmalRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\AylikMaliyetHesapKontrol.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\AylikHammaddeMiktarBalansi.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\AylikHammaddeMaliyetRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\BaglantisizUniteler.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\AylikEkimRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\AylikFideMaliyetRaporu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\GiderlerinKalemlereDagilimi.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Raporlar\DonemIciSarflar.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\AylıkEkimDüzeltme.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\UniteKaynakListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\ReceteKayit.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\RotaKayit.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\RotaListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\OperasyonKayit.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\OperasyonListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\KalemKayit.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\ReceteListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\UniteListe.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Tanımlar\MaliyetDonemleri.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Tanımlar\UniteKayit.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\new-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\open-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\close-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\save-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\save-as-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\print-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\undo-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\redo-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\cut-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\copy-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\paste-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\index-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\zoom-16x16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\index-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\cut-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\copy-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\paste-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\new-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\close-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\print-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\open-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\zoom-32x32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Group.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Images\Icons\Item.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="DXSplashScreen\Image.png" />
+    <Resource Include="DXSplashScreen\Logo.png" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

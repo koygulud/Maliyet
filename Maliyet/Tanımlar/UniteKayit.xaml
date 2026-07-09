@@ -1,0 +1,149 @@
+﻿<dx:DXWindow xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors" 
+     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    x:Class="Maliyet.Tanımlar.UniteKayit"
+    Title="UniteKayit"  Height="400"  Width="400" Loaded="DXWindow_Loaded"
+    >
+    <dxlc:LayoutControl  >
+        <dxlc:LayoutGroup Orientation="Vertical">
+                <dxlc:LayoutGroup Orientation="Vertical">
+                    <dxlc:LayoutItem Label="Ünite">
+                    <dxe:TextEdit x:Name="txtUnite" IsReadOnly="True" />
+                    </dxlc:LayoutItem>
+                <dxlc:LayoutItem Label="Ünite Kodu">
+                    <dxe:TextEdit x:Name="txtUniteKod" IsReadOnly="True" />
+                </dxlc:LayoutItem>
+                <dxlc:LayoutItem Label="Ünite Tip">
+                    <dxg:LookUpEdit  x:Name="lookUpUniteTip">
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF"/>
+
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True"/>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                    </dxg:LookUpEdit>
+                        
+                    </dxlc:LayoutItem>
+                    <dxlc:LayoutItem Label="Sabit Elektrik">
+                    <dxe:TextEdit x:Name="txtSabitElektrik"/>
+                    </dxlc:LayoutItem>
+                    <dxlc:LayoutItem Label="Sabit Yakıt">
+                        <dxe:TextEdit x:Name="txtSabitYakit"/>
+                    </dxlc:LayoutItem>
+
+                    <dxlc:LayoutItem Label="Birim">
+                    <dxg:LookUpEdit x:Name="lookUpBirim" >
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF"/>
+
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True"/>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                    </dxg:LookUpEdit>
+                </dxlc:LayoutItem>
+                    <dxlc:LayoutItem Label="Sabit Hes. Tipi">
+                    <dxg:LookUpEdit  x:Name="lookUpSabitHesTip">
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF"/>
+                                       
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True"/>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                    </dxg:LookUpEdit>
+                </dxlc:LayoutItem>
+                    <dxlc:LayoutItem Label="Değişken Hes. Tipi">
+                    <dxg:LookUpEdit  x:Name="lookUpDegiskenHesTip">
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF"/>
+
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True"/>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                    </dxg:LookUpEdit>
+                </dxlc:LayoutItem>
+                    <dxlc:LayoutItem Label="Ana Ünite Tip">
+                    <dxg:LookUpEdit  x:Name="lookUpAnaUniteTip">
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF"/>
+
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True"/>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                    </dxg:LookUpEdit>
+                    </dxlc:LayoutItem>
+                <dxlc:LayoutItem Label="Ünite Grup Adı">
+                    <dxg:LookUpEdit  x:Name="lookUpGrupAd">
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF"/>
+
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True"/>
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                    </dxg:LookUpEdit>
+                </dxlc:LayoutItem>
+                <dxlc:LayoutItem Label="Kullanım">
+                        <dxe:CheckEdit x:Name="checkKullanim"/>
+                    </dxlc:LayoutItem>
+                    
+
+                </dxlc:LayoutGroup>
+                <dxlc:LayoutGroup>
+                    <dxlc:LayoutItem  >
+                    <Button x:Name="btnVazgec" Height="30" Content="Vazgeç" Click="btnVazgec_Click"/>
+                    </dxlc:LayoutItem>
+                    <dxlc:LayoutItem  >
+                        <Button x:Name="btnKaydet" Height="30" Content="Kaydet" Click="btnKaydet_Click"/>
+                    </dxlc:LayoutItem>
+                </dxlc:LayoutGroup>
+            </dxlc:LayoutGroup>
+    </dxlc:LayoutControl>
+
+
+
+
+</dx:DXWindow>

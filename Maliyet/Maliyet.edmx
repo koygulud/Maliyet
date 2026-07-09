@@ -1,0 +1,165 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="MaliyetModel.Store" Alias="Self" Provider="System.Data.SqlClient" ProviderManifestToken="2008" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityContainer Name="MaliyetModelStoreContainer">
+          <EntitySet Name="ML_005_ICMAL" EntityType="MaliyetModel.Store.ML_005_ICMAL" store:Type="Tables" Schema="dbo" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" />
+          <EntitySet Name="ML_005_ICMAL_PERIOD" EntityType="MaliyetModel.Store.ML_005_ICMAL_PERIOD" store:Type="Tables" Schema="dbo" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" />
+          <EntitySet Name="ML_005_ICMAL_PERIOD_DETAY" EntityType="MaliyetModel.Store.ML_005_ICMAL_PERIOD_DETAY" store:Type="Tables" Schema="dbo" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" />
+        </EntityContainer>
+        <EntityType Name="ML_005_ICMAL">
+          <Key>
+            <PropertyRef Name="LOGICALREF" />
+          </Key>
+          <Property Name="LOGICALREF" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
+          <Property Name="EMCENTERREF" Type="int" />
+        </EntityType>
+        <EntityType Name="ML_005_ICMAL_PERIOD">
+          <Key>
+            <PropertyRef Name="LOGICALREF" />
+          </Key>
+          <Property Name="LOGICALREF" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
+          <Property Name="ICMALREF" Type="int" Nullable="false" />
+          <Property Name="PERIODREF" Type="int" />
+          <Property Name="TOPLAM_HIZMET_MIKTAR" Type="decimal" Scale="4" />
+        </EntityType>
+        <EntityType Name="ML_005_ICMAL_PERIOD_DETAY">
+          <Key>
+            <PropertyRef Name="LOGICALREF" />
+          </Key>
+          <Property Name="LOGICALREF" Type="int" Nullable="false" StoreGeneratedPattern="Identity" />
+          <Property Name="ICMALPERIODREF" Type="int" Nullable="false" />
+          <Property Name="EMCENTERREF" Type="int" />
+          <Property Name="HIZMET_MIKTAR" Type="decimal" Scale="4" />
+        </EntityType>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="MaliyetModel" Alias="Self" xmlns="http://schemas.microsoft.com/ado/2009/11/edm" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation">
+        <EntityContainer Name="MaliyetEntities" annotation:LazyLoadingEnabled="true" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation">
+          <EntitySet Name="ML_005_ICMAL" EntityType="MaliyetModel.ML_005_ICMAL" />
+          <EntitySet Name="ML_005_ICMAL_PERIOD" EntityType="MaliyetModel.ML_005_ICMAL_PERIOD" />
+          <EntitySet Name="ML_005_ICMAL_PERIOD_DETAY" EntityType="MaliyetModel.ML_005_ICMAL_PERIOD_DETAY" />
+          <AssociationSet Name="ML_005_ICMAL_PERIODML_005_ICMAL_PERIOD_DETAY" Association="MaliyetModel.ML_005_ICMAL_PERIODML_005_ICMAL_PERIOD_DETAY">
+            <End Role="ML_005_ICMAL_PERIOD" EntitySet="ML_005_ICMAL_PERIOD" />
+            <End Role="ML_005_ICMAL_PERIOD_DETAY" EntitySet="ML_005_ICMAL_PERIOD_DETAY" />
+          </AssociationSet>
+          <AssociationSet Name="ML_005_ICMALML_005_ICMAL_PERIOD" Association="MaliyetModel.ML_005_ICMALML_005_ICMAL_PERIOD">
+            <End Role="ML_005_ICMAL" EntitySet="ML_005_ICMAL" />
+            <End Role="ML_005_ICMAL_PERIOD" EntitySet="ML_005_ICMAL_PERIOD" />
+          </AssociationSet>
+        </EntityContainer>
+        <EntityType Name="ML_005_ICMAL">
+          <Key>
+            <PropertyRef Name="LOGICALREF" />
+          </Key>
+          <Property Name="LOGICALREF" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" />
+          <Property Name="EMCENTERREF" Type="Int32" />
+          <NavigationProperty Name="ML_005_ICMAL_PERIOD" Relationship="MaliyetModel.ML_005_ICMALML_005_ICMAL_PERIOD" FromRole="ML_005_ICMAL" ToRole="ML_005_ICMAL_PERIOD" />
+        </EntityType>
+        <EntityType Name="ML_005_ICMAL_PERIOD">
+          <Key>
+            <PropertyRef Name="LOGICALREF" />
+          </Key>
+          <Property Name="LOGICALREF" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" />
+          <Property Name="ICMALREF" Type="Int32" Nullable="false" />
+          <Property Name="PERIODREF" Type="Int32" />
+          <Property Name="TOPLAM_HIZMET_MIKTAR" Type="Decimal" Precision="18" Scale="4" />
+          <NavigationProperty Name="ML_005_ICMAL_PERIOD_DETAY" Relationship="MaliyetModel.ML_005_ICMAL_PERIODML_005_ICMAL_PERIOD_DETAY" FromRole="ML_005_ICMAL_PERIOD" ToRole="ML_005_ICMAL_PERIOD_DETAY" />
+          <NavigationProperty Name="ML_005_ICMAL" Relationship="MaliyetModel.ML_005_ICMALML_005_ICMAL_PERIOD" FromRole="ML_005_ICMAL_PERIOD" ToRole="ML_005_ICMAL" />
+        </EntityType>
+        <EntityType Name="ML_005_ICMAL_PERIOD_DETAY">
+          <Key>
+            <PropertyRef Name="LOGICALREF" />
+          </Key>
+          <Property Name="LOGICALREF" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" />
+          <Property Name="ICMALPERIODREF" Type="Int32" Nullable="false" />
+          <Property Name="EMCENTERREF" Type="Int32" />
+          <Property Name="HIZMET_MIKTAR" Type="Decimal" Precision="18" Scale="4" />
+          <NavigationProperty Name="ML_005_ICMAL_PERIOD" Relationship="MaliyetModel.ML_005_ICMAL_PERIODML_005_ICMAL_PERIOD_DETAY" FromRole="ML_005_ICMAL_PERIOD_DETAY" ToRole="ML_005_ICMAL_PERIOD" />
+        </EntityType>
+        <Association Name="ML_005_ICMAL_PERIODML_005_ICMAL_PERIOD_DETAY">
+          <End Type="MaliyetModel.ML_005_ICMAL_PERIOD" Role="ML_005_ICMAL_PERIOD" Multiplicity="1" />
+          <End Type="MaliyetModel.ML_005_ICMAL_PERIOD_DETAY" Role="ML_005_ICMAL_PERIOD_DETAY" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ML_005_ICMAL_PERIOD">
+              <PropertyRef Name="LOGICALREF" />
+            </Principal>
+            <Dependent Role="ML_005_ICMAL_PERIOD_DETAY">
+              <PropertyRef Name="ICMALPERIODREF" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="ML_005_ICMALML_005_ICMAL_PERIOD">
+          <End Type="MaliyetModel.ML_005_ICMAL" Role="ML_005_ICMAL" Multiplicity="1" />
+          <End Type="MaliyetModel.ML_005_ICMAL_PERIOD" Role="ML_005_ICMAL_PERIOD" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ML_005_ICMAL">
+              <PropertyRef Name="LOGICALREF" />
+            </Principal>
+            <Dependent Role="ML_005_ICMAL_PERIOD">
+              <PropertyRef Name="ICMALREF" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="MaliyetModelStoreContainer" CdmEntityContainer="MaliyetEntities">
+          <EntitySetMapping Name="ML_005_ICMAL">
+            <EntityTypeMapping TypeName="MaliyetModel.ML_005_ICMAL">
+              <MappingFragment StoreEntitySet="ML_005_ICMAL">
+                <ScalarProperty Name="LOGICALREF" ColumnName="LOGICALREF" />
+                <ScalarProperty Name="EMCENTERREF" ColumnName="EMCENTERREF" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ML_005_ICMAL_PERIOD">
+            <EntityTypeMapping TypeName="MaliyetModel.ML_005_ICMAL_PERIOD">
+              <MappingFragment StoreEntitySet="ML_005_ICMAL_PERIOD">
+                <ScalarProperty Name="LOGICALREF" ColumnName="LOGICALREF" />
+                <ScalarProperty Name="ICMALREF" ColumnName="ICMALREF" />
+                <ScalarProperty Name="PERIODREF" ColumnName="PERIODREF" />
+                <ScalarProperty Name="TOPLAM_HIZMET_MIKTAR" ColumnName="TOPLAM_HIZMET_MIKTAR" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ML_005_ICMAL_PERIOD_DETAY">
+            <EntityTypeMapping TypeName="MaliyetModel.ML_005_ICMAL_PERIOD_DETAY">
+              <MappingFragment StoreEntitySet="ML_005_ICMAL_PERIOD_DETAY">
+                <ScalarProperty Name="LOGICALREF" ColumnName="LOGICALREF" />
+                <ScalarProperty Name="ICMALPERIODREF" ColumnName="ICMALPERIODREF" />
+                <ScalarProperty Name="EMCENTERREF" ColumnName="EMCENTERREF" />
+                <ScalarProperty Name="HIZMET_MIKTAR" ColumnName="HIZMET_MIKTAR" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="False" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="True" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams />
+  </Designer>
+</edmx:Edmx>

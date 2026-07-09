@@ -1,0 +1,66 @@
+﻿<dx:DXWindow xmlns:dxlc="http://schemas.devexpress.com/winfx/2008/xaml/layoutcontrol"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors" 
+     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+     xmlns:dxb="http://schemas.devexpress.com/winfx/2008/xaml/bars" 
+    x:Class="Maliyet.Girisler.PeriodDialog"
+    Title="Period Seç" Height="200" Width="600" WindowStartupLocation="CenterScreen" Loaded="DXWindow_Loaded">
+    <dxlc:LayoutControl Orientation="Vertical">
+   
+        <dxlc:LayoutGroup Header="Dönem" View="GroupBox" Orientation="Horizontal">
+            <Grid>
+                <Grid.RowDefinitions> 
+                    <RowDefinition Height="25"></RowDefinition>
+                     <RowDefinition></RowDefinition>
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Label Content="Period Kodu :" Grid.Column="0"></Label>
+                    <dxg:LookUpEdit x:Name="lookupPeriod2" Grid.Column="1" >
+                        <dxg:LookUpEdit.PopupContentTemplate>
+                            <ControlTemplate>
+                                <dxg:GridControl Name="PART_GridControl" AutoGenerateColumns="AddNew">
+                                    <dxg:GridControl.Columns>
+                                        <dxg:GridColumn Visible="False" FieldName="LOGICALREF" />
+                                        <dxg:GridColumn FieldName="KOD" Header="Kod" />
+                                        <dxg:GridColumn FieldName="AD" Width="300" Visible="False" Header="Ad" />
+                                    </dxg:GridControl.Columns>
+                                    <dxg:GridControl.View>
+                                        <dxg:TableView AutoWidth="True" ShowAutoFilterRow="True" SearchPanelCriteriaOperatorType="And" SearchPanelAllowFilter="True" SearchPanelFindMode="Always" SearchDelay="0" ShowFilterPanelMode="Never" BestFitMode="AllRows" AllowBestFit="True" />
+                                    </dxg:GridControl.View>
+                                </dxg:GridControl>
+                            </ControlTemplate>
+                        </dxg:LookUpEdit.PopupContentTemplate>
+                        <dxg:LookUpEdit.StyleSettings>
+                            <dxg:SearchLookUpEditStyleSettings AllowColumnFiltering="True">
+
+                            </dxg:SearchLookUpEditStyleSettings>
+                        </dxg:LookUpEdit.StyleSettings>
+                    </dxg:LookUpEdit>
+                </Grid>
+                 
+               
+           
+               
+            </Grid>
+        </dxlc:LayoutGroup>
+       
+        
+        <dxlc:LayoutGroup>
+            <dxlc:LayoutItem>
+                <Button Height="30" Content="Vazgeç" Click="BtnVazgec_Click" />
+               
+            </dxlc:LayoutItem>
+            <dxlc:LayoutItem>
+                <Button Height="30" Content="Kaydet" Click="BtnKaydet_Click" />
+
+            </dxlc:LayoutItem>
+           
+        </dxlc:LayoutGroup>
+    </dxlc:LayoutControl>
+</dx:DXWindow>
