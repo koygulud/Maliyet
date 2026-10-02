@@ -787,7 +787,7 @@ namespace Maliyet
         }
 
 
-        public static string YariMamulCikis(string firmno, string period, string versiyon, string sutun, string FideTip)
+        public static string YariMamulCikis(string firmno, string period, string versiyon, string sutun, string FideTip, string grupkodu = "5")
         {
 
             //162977
@@ -796,7 +796,7 @@ namespace Maliyet
             //return _select;
 
             //162084 son test edilen ekim no
-            string _select = "select ITEMREF,STGRPCODE,FIDETIP,GRUPKODU,[Ekim No],ACTLINE,SUM([" + sutun + "]) as [" + sutun + "],BRANCH from [ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] WHERE GRUPKODU =5 and FIDETIP='" + FideTip + "' group by   [Ekim No],ACTLINE,ITEMREF,STGRPCODE,FIDETIP,GRUPKODU,BRANCH HAVING SUM([" + sutun + "])<>0";
+            string _select = "select ITEMREF,STGRPCODE,FIDETIP,GRUPKODU,[Ekim No],ACTLINE,SUM([" + sutun + "]) as [" + sutun + "],BRANCH from [ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] WHERE GRUPKODU =" + grupkodu + " and FIDETIP='" + FideTip + "' group by   [Ekim No],ACTLINE,ITEMREF,STGRPCODE,FIDETIP,GRUPKODU,BRANCH HAVING SUM([" + sutun + "])<>0";
             return _select;
         }
 
@@ -2947,7 +2947,7 @@ namespace Maliyet
 
             string _select = "CREATE PROCEDURE[dbo].[ML_"+firmno+"_" + versiyon + "_YARIMAMULDONEMBASI_SAYIM_" + DONEM + "] \r\n" +
             "AS \r\n" +
-            "DECLARE @PLANNO INT, @ORFLINEREF INT, @ITEMREF INT, @FARK FLOAT,@SAYIM FLOAT, @SAYIMMEVCUT INT,@IRSMIKTARI FLOAT, @BRANCH INT, @FICHEDATE DATETIME, @EMCENTERCODE NVARCHAR(20),@ACTDATE DATETIME, @ACTLINE INT,@SEEDACTAMOUNT FLOAT, @SEEDACTACTDATE DATETIME,@COUNT INT, @COUNTEMCENTER INT,@PREPAREDATE DATETIME, @FICHENO NVARCHAR(50),@SEEDPLANPLNNO INT, @DSSTOK FLOAT \r\n" +
+            "DECLARE @PLANNO INT, @ORFLINEREF INT, @ITEMREF INT, @FARK FLOAT,@SAYIM FLOAT, @SAYIMMEVCUT INT,@IRSMIKTARI FLOAT, @BRANCH INT, @FICHEDATE DATETIME, @EMCENTERCODE NVARCHAR(20),@ACTDATE DATETIME, @ACTLINE INT,@SEEDACTAMOUNT FLOAT, @SEEDACTACTDATE DATETIME,@COUNT INT, @COUNTEMCENTER INT,@PREPAREDATE DATETIME, @FICHENO NVARCHAR(50),@SEEDPLANPLNNO INT, @DSSTOK FLOAT, @GRUPKODU INT \r\n" +
             "DECLARE @PERIODSTART DATE, @PERIODEND DATE \r\n" +
             "SELECT \r\n" +
             "@PERIODSTART = [TARIH1] , @PERIODEND =[TARIH2] \r\n" +
@@ -3108,45 +3108,49 @@ namespace Maliyet
             "DEALLOCATE CRS_PERSONEL \r\n" +
 
 
+
+            // --- SAYIM ESITLEME ------------------------------------------------
+            // Sayim safha bazinda okunur: TRCODE 2,12 -> safha 5 (seralar)
+            //                             TRCODE 1    -> safha 2 (cimlendirme)
+            //                             TRCODE 11   -> safha 4 (asi yataklari)
+            // KORUMA: bir safha/isyeri hic sayilmamissa (#SAYIMKAPSAM'da yoksa)
+            // o safhaya fark YAZILMAZ - mevcut stok sessizce silinmesin diye.
+            "IF OBJECT_ID('tempdb..#SAYIMDETAY') IS NOT NULL DROP TABLE #SAYIMDETAY \r\n" +
+            "SELECT GRUPKODU, ITEMREF, BRANCH, SUM(TOPLAM) AS TOPLAM \r\n" +
+            "INTO #SAYIMDETAY FROM ( \r\n" +
+            "SELECT 5 AS GRUPKODU, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",0 ,2) "+sart+" \r\n" +
+            "UNION ALL SELECT 5, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",0 ,12) "+sart+" \r\n" +
+            "UNION ALL SELECT 5, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",50 ,2) "+sart+" \r\n" +
+            "UNION ALL SELECT 5, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",50 ,12) "+sart+" \r\n" +
+            "UNION ALL SELECT 2, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",0 ,1) "+sart+" \r\n" +
+            "UNION ALL SELECT 2, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",50 ,1) "+sart+" \r\n" +
+            "UNION ALL SELECT 4, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",0 ,11) "+sart+" \r\n" +
+            "UNION ALL SELECT 4, ITEMREF, BRANCH, TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",50 ,11) "+sart+" \r\n" +
+            ") S GROUP BY GRUPKODU, ITEMREF, BRANCH \r\n" +
+
+            "IF OBJECT_ID('tempdb..#SAYIMKAPSAM') IS NOT NULL DROP TABLE #SAYIMKAPSAM \r\n" +
+            "SELECT GRUPKODU, BRANCH INTO #SAYIMKAPSAM FROM #SAYIMDETAY GROUP BY GRUPKODU, BRANCH \r\n" +
+
             "DECLARE CRS_SAYIM CURSOR FOR \r\n" +
-            "SELECT  ITEMREF,BRANCH,SUM(STOK)  AS STOK FROM( \r\n" +
-            "SELECT ITEMREF, BRANCH, SUM(DSSTOK) AS STOK FROM[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] WHERE GRUPKODU = 5 "+sart2+" GROUP BY ITEMREF ,BRANCH \r\n" +
+            "SELECT V.GRUPKODU, V.ITEMREF, V.BRANCH, SUM(V.STOK) AS FARK FROM ( \r\n" +
+            "SELECT GRUPKODU, ITEMREF, BRANCH, SUM(DSSTOK) AS STOK FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] WHERE GRUPKODU IN (2,4,5) "+sart2+" GROUP BY GRUPKODU, ITEMREF, BRANCH \r\n" +
             "UNION ALL \r\n" +
-            "SELECT    ITEMREF,BRANCH,SUM(TOPLAM) *-1 AS STOK  \r\n" +
-            "FROM( \r\n" +
-            "SELECT ITEMREF, BRANCH, SUM(TOPLAM) AS TOPLAM FROM  FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] (" + sayimno + ",0 ,2) " + sart + " GROUP BY ITEMREF,BRANCH \r\n" +
-            "UNION ALL \r\n" +
-            "SELECT ITEMREF,BRANCH,SUM(TOPLAM)AS TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] (" + sayimno + ",0,12) " + sart + "   GROUP BY ITEMREF,BRANCH \r\n" +
-            "UNION ALL \r\n" +
-            "SELECT ITEMREF,BRANCH,SUM(TOPLAM)AS TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] (" + sayimno + ",50 ,2) " + sart + "  GROUP BY ITEMREF,BRANCH \r\n" +
-             
-            "UNION ALL \r\n" +
-            "SELECT ITEMREF,BRANCH,SUM(TOPLAM)AS TOPLAM FROM FITAP_H.[dbo].[tFT_"+firmno+"_AYSONU2] ("+sayimno+",50 ,12) "+sart+" GROUP BY ITEMREF,BRANCH \r\n" +
-            ")V GROUP BY ITEMREF, BRANCH \r\n" +
-            ")V GROUP BY ITEMREF, BRANCH HAVING SUM(STOK)<>0 \r\n" +
+            "SELECT GRUPKODU, ITEMREF, BRANCH, SUM(TOPLAM) * -1 AS STOK FROM #SAYIMDETAY GROUP BY GRUPKODU, ITEMREF, BRANCH \r\n" +
+            ")V \r\n" +
+            "INNER JOIN #SAYIMKAPSAM K ON K.GRUPKODU = V.GRUPKODU AND K.BRANCH = V.BRANCH \r\n" +
+            "GROUP BY V.GRUPKODU, V.ITEMREF, V.BRANCH HAVING SUM(V.STOK)<>0 \r\n" +
 
             "OPEN CRS_SAYIM \r\n" +
-            "FETCH NEXT FROM CRS_SAYIM INTO @ITEMREF, @BRANCH, @FARK \r\n" +
+            "FETCH NEXT FROM CRS_SAYIM INTO @GRUPKODU, @ITEMREF, @BRANCH, @FARK \r\n" +
             "WHILE @@FETCH_STATUS =0  \r\n" +
             "BEGIN \r\n" +
-
-
-            //"IF(@SAYIMMEVCUT= 0) \r\n" +
-            //"BEGIN \r\n" +
-            //"SELECT @DSSTOK = SUM(DSSTOK) FROM[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] WHERE BRANCH = @BRANCH AND GRUPKODU = 5 AND ITEMREF = @ITEMREF \r\n" +
-            //"IF(@DSSTOK<0) \r\n" +
-            //"BEGIN \r\n" +
-            //"UPDATE[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] set[Çimlenme Çöp]=ISNULL([Çimlenme Çöp],0) - @DSSTOK WHERE BRANCH = @BRANCH AND GRUPKODU = 5 AND ITEMREF = @ITEMREF \r\n" +
-            //"END \r\n" +
-            //"END \r\n" +
-            //"ELSE \r\n" +
-            
-            "UPDATE [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] set [Çimlenme Çöp] = ISNULL([Çimlenme Çöp],0)   -  @FARK WHERE BRANCH = @BRANCH AND GRUPKODU = 5 AND ITEMREF = @ITEMREF \r\n" +
-            
-            "FETCH NEXT FROM CRS_SAYIM INTO  @ITEMREF, @BRANCH ,@FARK \r\n" +
+            "UPDATE [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] set [Çimlenme Çöp] = ISNULL([Çimlenme Çöp],0) - @FARK WHERE BRANCH = @BRANCH AND GRUPKODU = @GRUPKODU AND ITEMREF = @ITEMREF \r\n" +
+            "FETCH NEXT FROM CRS_SAYIM INTO @GRUPKODU, @ITEMREF, @BRANCH, @FARK \r\n" +
             "END \r\n" +
             "CLOSE CRS_SAYIM \r\n" +
             "DEALLOCATE CRS_SAYIM \r\n" +
+            "DROP TABLE #SAYIMDETAY \r\n" +
+            "DROP TABLE #SAYIMKAPSAM \r\n" +
 
 
             "SELECT * INTO  [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_ERROR_" + DONEM + "] FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] WHERE  Stok = 0 and [Üretim] =0  AND  TRANSFER=0 \r\n" +
@@ -5343,47 +5347,226 @@ namespace Maliyet
          
         public static string YarimamulHataTespitRaporu( string period, string versiyon)
         {
+            string yarimamulTablosu = "[ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "]";
+            string tabloKontrolu =
+            "IF OBJECT_ID(N'dbo." + yarimamulTablosu + "', N'U') IS NULL \r\n" +
+            "BEGIN \r\n" +
+            "SELECT CAST('" + period + "' AS NVARCHAR(50)) AS [Dönem],CAST(N'Analiz tablosu bulunamadı' AS NVARCHAR(100)) AS [Durum] \r\n" +
+            ",CAST(NULL AS INT) AS [İşyeri],CAST(NULL AS NVARCHAR(100)) AS [Grup Adı] \r\n" +
+            ",CAST(NULL AS INT) AS [Ekim No],CAST(NULL AS NVARCHAR(200)) AS [Kalem Adı] \r\n" +
+            ",CAST(NULL AS NVARCHAR(50)) AS [Kalem Kodu],CAST(NULL AS NVARCHAR(50)) AS [Ünite Kodu] \r\n" +
+            ",CAST(NULL AS NVARCHAR(200)) AS [Ünite Adı],CAST(NULL AS FLOAT) AS [Miktar] \r\n" +
+            ",CAST(NULL AS FLOAT) AS [Stok],CAST(NULL AS FLOAT) AS [Üretim],CAST(NULL AS FLOAT) AS [Transfer] \r\n" +
+            ",CAST(NULL AS FLOAT) AS [Sarf],CAST(NULL AS FLOAT) AS [Bedelsiz],CAST(NULL AS FLOAT) AS [Çöp] \r\n" +
+            ",CAST(NULL AS FLOAT) AS [Çimlenme Çöp],CAST(NULL AS FLOAT) AS [Satış],CAST(NULL AS FLOAT) AS [DS Stok] \r\n" +
+            ",CAST(N'Seçili dönem ve versiyon için yarımamul hazırlık tablosu oluşmamış' AS NVARCHAR(200)) AS [Muhtemel Neden] \r\n" +
+            ",CAST(0 AS BIT) AS [Analiz Hazır] \r\n" +
+            "RETURN \r\n" +
+            "END \r\n";
+
+            string bosDetayKolonlari =
+            ",CAST(0 AS FLOAT) AS Stok \r\n" +
+            ",CAST(0 AS FLOAT) AS [Üretim] \r\n" +
+            ",CAST(0 AS FLOAT) AS [Transfer] \r\n" +
+            ",CAST(0 AS FLOAT) AS [Sarf] \r\n" +
+            ",CAST(0 AS FLOAT) AS [Bedelsiz] \r\n" +
+            ",CAST(0 AS FLOAT) AS [Çöp] \r\n" +
+            ",CAST(0 AS FLOAT) AS [Çimlenme Çöp] \r\n" +
+            ",CAST(0 AS FLOAT) AS [Satış] \r\n" +
+            ",CAST(0 AS FLOAT) AS [DS Stok] \r\n";
+
             string _select =
 
-            "select '"+ period + "' as Dönem,'Sarf ve üretim miktarları eşit olmayan satırlar' as Durum,BRANCH as İşyeri,'' AS[Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),'' as [Ünite Kodu],'' as [Ünite Adı] ,SUM(Miktar)  AS Miktar from  \r\n" +
+            "select '"+ period + "' as Dönem,'Sarf ve üretim miktarları eşit olmayan satırlar' as Durum,BRANCH as İşyeri,'' AS[Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),'' as [Ünite Kodu],'' as [Ünite Adı] ,SUM(Miktar)  AS Miktar \r\n" +
+            bosDetayKolonlari +
+            ",CAST('Önceki safha sarfı ile sonraki safha üretimi eşleşmiyor' AS NVARCHAR(200)) AS [Muhtemel Neden] from  \r\n" +
             "(  \r\n" +
             "select SUM(SARF) as Miktar, [Ekim No], [Kalem Adı], BRANCH from [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] where GRUPKODU IN(1) group by[Ekim No],[Kalem Adı], BRANCH  \r\n" +
             "UNION ALL  \r\n" +
             "select SUM(Üretim) as Miktar,[Ekim No],[Kalem Adı],BRANCH from[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] where GRUPKODU IN(2) group by[Ekim No],[Kalem Adı], BRANCH  \r\n" +
             ")v group by[Ekim No],BRANCH,[Kalem Adı] HAVING SUM(Miktar)<>0  \r\n" +
             "UNION ALL  \r\n" +
-            "select '" + period + "' as Dönem,'Sarf ve üretim miktarları eşit olmayan satırlar' as Durum,BRANCH as İşyeri,'' AS[Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),'' as [Ünite Kodu],'' as [Ünite Adı] ,SUM(Miktar)  AS Miktar from  \r\n" +
+            "select '" + period + "' as Dönem,'Sarf ve üretim miktarları eşit olmayan satırlar' as Durum,BRANCH as İşyeri,'' AS[Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),'' as [Ünite Kodu],'' as [Ünite Adı] ,SUM(Miktar)  AS Miktar \r\n" +
+            bosDetayKolonlari +
+            ",CAST('Önceki safha sarfı ile sonraki safha üretimi eşleşmiyor' AS NVARCHAR(200)) AS [Muhtemel Neden] from  \r\n" +
             "(  \r\n" +
             "select SUM(SARF) as Miktar, [Ekim No], [Kalem Adı], BRANCH from [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] where GRUPKODU IN(2,4) group by[Ekim No],[Kalem Adı], BRANCH  \r\n" +
             "UNION ALL  \r\n" +
             "select SUM(Üretim) as Miktar,[Ekim No],[Kalem Adı],BRANCH from[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] where GRUPKODU IN(5) group by[Ekim No],[Kalem Adı], BRANCH  \r\n" +
             ")v group by[Ekim No],BRANCH,[Kalem Adı] HAVING SUM(Miktar)<>0  \r\n" +
+            "UNION ALL  \r\n" +
+            "select '" + period + "' as Dönem,'Dönem sonu formül farkı olan satırlar' as [Durum],BRANCH AS İşyeri,GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı] \r\n" +
+            ",[Kalem Kodu]=(SELECT ITEMS.CODE FROM " + logodatabase + ".DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF=DIS.ITEMREF),[Ünite Kodu],[Ünite Adı] \r\n" +
+            ",SUM(ISNULL(DSSTOK,0))-SUM(ISNULL(Stok,0)+ISNULL([Üretim],0)+ISNULL([Transfer],0)+ISNULL([Sarf],0)+ISNULL([Bedelsiz],0)+ISNULL([Çöp],0)+ISNULL([Çimlenme Çöp],0)+ISNULL([Satış],0)) AS Miktar \r\n" +
+            ",SUM(ISNULL(Stok,0)) AS Stok,SUM(ISNULL([Üretim],0)) AS [Üretim],SUM(ISNULL([Transfer],0)) AS [Transfer] \r\n" +
+            ",SUM(ISNULL([Sarf],0)) AS [Sarf],SUM(ISNULL([Bedelsiz],0)) AS [Bedelsiz],SUM(ISNULL([Çöp],0)) AS [Çöp] \r\n" +
+            ",SUM(ISNULL([Çimlenme Çöp],0)) AS [Çimlenme Çöp],SUM(ISNULL([Satış],0)) AS [Satış],SUM(ISNULL(DSSTOK,0)) AS [DS Stok] \r\n" +
+            ",CAST('DS stok alanı hareket toplamı ile eşleşmiyor; dönem sonu hesaplama adımı eksik veya eski kalmış olabilir' AS NVARCHAR(200)) AS [Muhtemel Neden] \r\n" +
+            "FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS \r\n" +
+            "GROUP BY BRANCH,GRUPADI,[Ünite Kodu],[Ünite Adı],ACTLINE,[Ekim No],[Kalem Adı],ITEMREF \r\n" +
+            "HAVING ABS(SUM(ISNULL(DSSTOK,0))-SUM(ISNULL(Stok,0)+ISNULL([Üretim],0)+ISNULL([Transfer],0)+ISNULL([Sarf],0)+ISNULL([Bedelsiz],0)+ISNULL([Çöp],0)+ISNULL([Çimlenme Çöp],0)+ISNULL([Satış],0)))>0.001 \r\n" +
+            "UNION ALL  \r\n" +
+            "select '" + period + "' as Dönem,'Satış birden fazla ekime yazılmış' as [Durum],DIS.BRANCH AS İşyeri,DIS.GRUPADI as [Grup Adı],DIS.[Ekim No],DIS.[Kalem Adı] \r\n" +
+            ",[Kalem Kodu]=(SELECT ITEMS.CODE FROM " + logodatabase + ".DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF=DIS.ITEMREF),DIS.[Ünite Kodu],DIS.[Ünite Adı],SUM(ISNULL(DIS.[Satış],0)) AS Miktar \r\n" +
+            ",SUM(ISNULL(DIS.Stok,0)) AS Stok,SUM(ISNULL(DIS.[Üretim],0)) AS [Üretim],SUM(ISNULL(DIS.[Transfer],0)) AS [Transfer] \r\n" +
+            ",SUM(ISNULL(DIS.[Sarf],0)) AS [Sarf],SUM(ISNULL(DIS.[Bedelsiz],0)) AS [Bedelsiz],SUM(ISNULL(DIS.[Çöp],0)) AS [Çöp] \r\n" +
+            ",SUM(ISNULL(DIS.[Çimlenme Çöp],0)) AS [Çimlenme Çöp],SUM(ISNULL(DIS.[Satış],0)) AS [Satış],SUM(ISNULL(DIS.DSSTOK,0)) AS [DS Stok] \r\n" +
+            ",CAST('Satış aynı ürün ve işyeri altında birden fazla ekim numarasına yazılmış; miktar ve SMM birden fazla kez etkilenebilir' AS NVARCHAR(200)) AS [Muhtemel Neden] \r\n" +
+            "FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS \r\n" +
+            "WHERE DIS.GRUPKODU=5 AND ISNULL(DIS.[Satış],0)<>0 AND \r\n" +
+            "(SELECT COUNT(DISTINCT IC.[Ekim No]) FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] IC WHERE IC.GRUPKODU=5 AND IC.BRANCH=DIS.BRANCH AND IC.ITEMREF=DIS.ITEMREF AND ISNULL(IC.[Satış],0)<>0)>1 \r\n" +
+            "GROUP BY DIS.BRANCH,DIS.GRUPADI,DIS.[Ünite Kodu],DIS.[Ünite Adı],DIS.ACTLINE,DIS.[Ekim No],DIS.[Kalem Adı],DIS.ITEMREF \r\n" +
             "UNION ALL   \r\n" +
-            "select '" + period + "' as Dönem,'Dönem sonu negatif olan satırlar' as [Durum],BRANCH AS İşyeri,GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),[Ünite Kodu],[Ünite Adı] , SUM(DSSTOK) as Miktar FROM  \r\n" +
-            "[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] group by   GRUPADI,[Ünite Kodu],[Ünite Adı],ACTLINE,[Ekim No] ,BRANCH,[Kalem Adı]  \r\n" +
+            "select '" + period + "' as Dönem,'Dönem sonu negatif olan satırlar' as [Durum],BRANCH AS İşyeri,GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM " + logodatabase + ".DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF=DIS.ITEMREF),[Ünite Kodu],[Ünite Adı] , SUM(DSSTOK) as Miktar \r\n" +
+            ",SUM(ISNULL(Stok,0)) AS Stok \r\n" +
+            ",SUM(ISNULL([Üretim],0)) AS [Üretim] \r\n" +
+            ",SUM(ISNULL([Transfer],0)) AS [Transfer] \r\n" +
+            ",SUM(ISNULL([Sarf],0)) AS [Sarf] \r\n" +
+            ",SUM(ISNULL([Bedelsiz],0)) AS [Bedelsiz] \r\n" +
+            ",SUM(ISNULL([Çöp],0)) AS [Çöp] \r\n" +
+            ",SUM(ISNULL([Çimlenme Çöp],0)) AS [Çimlenme Çöp] \r\n" +
+            ",SUM(ISNULL([Satış],0)) AS [Satış] \r\n" +
+            ",SUM(ISNULL(DSSTOK,0)) AS [DS Stok] \r\n" +
+            ",CAST(CASE \r\n" +
+            "WHEN (SELECT COUNT(DISTINCT IC.[Ekim No]) FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] IC WHERE IC.GRUPKODU = 5 AND IC.BRANCH = DIS.BRANCH AND IC.ITEMREF = DIS.ITEMREF AND ISNULL(IC.[Satış],0) <> 0) > 1 THEN 'Satış aynı ürün/işyeri altında birden fazla ekime yazılmış olabilir' \r\n" +
+            "WHEN ABS(SUM(ISNULL([Satış],0))) > ABS(SUM(ISNULL(Stok,0)) + SUM(ISNULL([Üretim],0)) + SUM(ISNULL([Transfer],0)) + SUM(ISNULL([Bedelsiz],0))) THEN 'Satış miktarı mevcut stok/üretimden yüksek görünüyor' \r\n" +
+            "WHEN SUM(ISNULL([Çimlenme Çöp],0)) < 0 THEN 'Sayım/çimlenme çöp düzeltmesi DS stokunu negatife çekiyor' \r\n" +
+            "WHEN SUM(ISNULL([Sarf],0)) < 0 THEN 'Sarf çıkışı DS stokunu negatife çekiyor' \r\n" +
+            "ELSE 'Stok + üretim + transfer, çıkışları karşılamıyor' END AS NVARCHAR(200)) AS [Muhtemel Neden] FROM  \r\n" +
+            "[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS group by   GRUPADI,[Ünite Kodu],[Ünite Adı],ACTLINE,[Ekim No] ,BRANCH,[Kalem Adı],ITEMREF  \r\n" +
             "HAVING SUM(DSSTOK)<0  \r\n" +
             "UNION ALL   \r\n" +
-            "select '" + period + "' as Dönem,'Aşı girişi olmayan anaç ve üst satırları' as [Durum],BRANCH AS İşyeri,GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),[Ünite Kodu],[Ünite Adı] , SUM(Sarf) as Miktar from [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS  WHERE GRUPKODU = 5  AND  \r\n" +
+            "select '" + period + "' as Dönem,'Aşı girişi olmayan anaç ve üst satırları' as [Durum],BRANCH AS İşyeri,GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM " + logodatabase + ".DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF=DIS.ITEMREF),[Ünite Kodu],[Ünite Adı] , SUM(Sarf) as Miktar \r\n" +
+            bosDetayKolonlari +
+            ",CAST('Aşılı üründe anaç/üst bağlantısı veya STCOMPLN reçete eşleşmesi eksik' AS NVARCHAR(200)) AS [Muhtemel Neden] from [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS  WHERE GRUPKODU = 5  AND  \r\n" +
             "ITEMREF not IN(SELECT STCREF FROM MALIYET.dbo.[ML_"+firmno+"_" + versiyon + "_STCOMPLN_" + period + "] STCOMPLN WHERE MAINCREF " +
             "" +
             "IN (SELECT ITEMREF FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] IC WHERE GRUPKODU = 3 AND DIS.BRANCH = IC.BRANCH AND Üretim>0) AND STCOMPLN.LINENO_ IN (1,2)" +
             "" +
             "" +
             ") AND SARF<0   \r\n" +
-            "GROUP BY  BRANCH, GRUPADI, [Ünite Adı], [Ünite Kodu], ACTLINE, [Ekim No], [Kalem Adı]  \r\n"+
+            "GROUP BY  BRANCH, GRUPADI, [Ünite Adı], [Ünite Kodu], ACTLINE, [Ekim No], [Kalem Adı], ITEMREF  \r\n"+
 
 
             "UNION ALL  \r\n" +
             "select '" + period + "' as Dönem,'Dönem sonu miktarı bulunan ekimhane ve aşı odaları' as [Durum],BRANCH AS İşyeri,  \r\n" +
-            "GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM GOLDSON.DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF =[Ekim No] ),[Ünite Kodu],[Ünite Adı] ,   \r\n" +
-            "SUM(DSSTOK) as Miktar from[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS WHERE GRUPKODU IN(1,3)   GROUP BY  BRANCH, GRUPADI, [Ünite Adı], [Ünite Kodu], ACTLINE, [Ekim No], [Kalem Adı] HAVING SUM(DSSTOK)>0  \r\n";
+            "GRUPADI as [Grup Adı],[Ekim No],[Kalem Adı],[Kalem Kodu] =(SELECT ITEMS.CODE FROM " + logodatabase + ".DBO.LG_"+firmno+"_ITEMS ITEMS WHERE ITEMS.LOGICALREF=DIS.ITEMREF),[Ünite Kodu],[Ünite Adı] ,   \r\n" +
+            "SUM(DSSTOK) as Miktar \r\n" +
+            bosDetayKolonlari +
+            ",CAST('Erken safhada dönem sonu stok kalmış; sonraki safhaya üretim/transfer kontrol edilmeli' AS NVARCHAR(200)) AS [Muhtemel Neden] from[ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "] DIS WHERE GRUPKODU IN(1,3)   GROUP BY  BRANCH, GRUPADI, [Ünite Adı], [Ünite Kodu], ACTLINE, [Ekim No], [Kalem Adı], ITEMREF HAVING SUM(DSSTOK)>0  \r\n";
+
+            return tabloKontrolu + "SELECT HATA.*,CAST(1 AS BIT) AS [Analiz Hazır] FROM (\r\n" + _select + "\r\n) HATA";
+        }
+
+        public static string MaliyetSonucHataTespitRaporu(string period, string versiyon)
+        {
+            string maliyetTablosu = "[ML_" + firmno + "_" + versiyon + "_MALIYETHESAP_" + period + "]";
+            string kategoriTablosu = "[ML_" + firmno + "_" + versiyon + "_MALIYETHESAP_KATEGORI_" + period + "]";
+
+            string _select =
+            "IF OBJECT_ID(N'dbo." + maliyetTablosu + "', N'U') IS NULL OR OBJECT_ID(N'dbo." + kategoriTablosu + "', N'U') IS NULL \r\n" +
+            "BEGIN \r\n" +
+            "SELECT CAST(N'Bilgi' AS NVARCHAR(20)) AS [Önem] \r\n" +
+            ",CAST(N'Maliyet sonucu bulunamadı' AS NVARCHAR(100)) AS [Kontrol] \r\n" +
+            ",CAST(NULL AS INT) AS [İşyeri] \r\n" +
+            ",CAST(NULL AS INT) AS [Ekim No] \r\n" +
+            ",CAST(NULL AS NVARCHAR(20)) AS [Safha] \r\n" +
+            ",CAST(NULL AS NVARCHAR(200)) AS [Kalem Adı] \r\n" +
+            ",CAST(NULL AS NVARCHAR(50)) AS [Kalem Kodu] \r\n" +
+            ",CAST(NULL AS INT) AS [Kayıt Sayısı] \r\n" +
+            ",CAST(NULL AS FLOAT) AS [Miktar] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Maliyet Tutarı] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Kategori Tutarı] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Tohum Tutarı] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Tohum Birim Maliyeti] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Tohum Payı %] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Fark / Risk Tutarı] \r\n" +
+            ",CAST(NULL AS INT) AS [Maliyet Hesap Ref] \r\n" +
+            ",CAST(N'Seçili dönem ve versiyon için maliyet sonuç tabloları henüz oluşmamış' AS NVARCHAR(300)) AS [Muhtemel Neden] \r\n" +
+            ",CAST(N'Önce hazırlık tablolarını oluşturup maliyeti çalıştırın.' AS NVARCHAR(300)) AS [Önerilen Kontrol] \r\n" +
+            "RETURN \r\n" +
+            "END \r\n" +
+            ";WITH Satis AS \r\n" +
+            "( \r\n" +
+            "SELECT M.LOGICAREF,M.ITEMREF,M.LOTREF,M.EKIMNO,M.ACTLINE,M.SAFHA,M.BRANCH,M.TRCODE,ISNULL(M.MIKTAR,0) AS MIKTAR,ISNULL(M.TUTAR,0) AS TUTAR \r\n" +
+            "FROM " + maliyetTablosu + " M WHERE M.TRCODE IN (7,507) \r\n" +
+            "), \r\n" +
+            "Kategori AS \r\n" +
+            "( \r\n" +
+            "SELECT K.MALIYETHESAPREF,SUM(ISNULL(K.TUTAR,0)) AS KategoriTutari \r\n" +
+            ",SUM(CASE WHEN K.KATEGORI='D010' THEN ISNULL(K.TUTAR,0) ELSE 0 END) AS D010Tutari \r\n" +
+            "FROM " + kategoriTablosu + " K INNER JOIN Satis S ON S.LOGICAREF=K.MALIYETHESAPREF \r\n" +
+            "GROUP BY K.MALIYETHESAPREF \r\n" +
+            "), \r\n" +
+            "SatisGruplari AS \r\n" +
+            "( \r\n" +
+            "SELECT S.BRANCH,S.EKIMNO,S.ACTLINE,S.SAFHA,MIN(S.ITEMREF) AS ITEMREF,COUNT(DISTINCT S.ITEMREF) AS UrunSayisi \r\n" +
+            ",COUNT(*) AS KayitSayisi,SUM(ABS(S.MIKTAR)) AS Miktar,SUM(ABS(S.TUTAR)) AS MaliyetTutari \r\n" +
+            ",SUM(ABS(ISNULL(K.KategoriTutari,0))) AS KategoriTutari \r\n" +
+            ",SUM(CASE WHEN " + fitapdatabase + ".DBO.F(SOURCEITEMS.CODE)='T' THEN ABS(ISNULL(K.D010Tutari,0)) ELSE 0 END) AS TohumTutari \r\n" +
+            "FROM Satis S LEFT JOIN Kategori K ON K.MALIYETHESAPREF=S.LOGICAREF \r\n" +
+            "LEFT JOIN " + logodatabase + ".[dbo].LG_" + firmno + "_ITEMS SOURCEITEMS ON SOURCEITEMS.LOGICALREF=S.ITEMREF \r\n" +
+            "WHERE S.TRCODE=507 \r\n" +
+            "GROUP BY S.BRANCH,S.EKIMNO,S.ACTLINE,S.SAFHA HAVING COUNT(*)>1 \r\n" +
+            ") \r\n" +
+            "SELECT CAST(CASE WHEN ABS(ABS(S.TUTAR)-ABS(ISNULL(K.KategoriTutari,0)))>CASE WHEN ABS(S.TUTAR)*0.01>1 THEN ABS(S.TUTAR)*0.01 ELSE 1 END THEN N'Kritik' ELSE N'Uyarı' END AS NVARCHAR(20)) AS [Önem] \r\n" +
+            ",CAST(N'Kayıt-kategori tutar farkı' AS NVARCHAR(100)) AS [Kontrol] \r\n" +
+            ",S.BRANCH AS [İşyeri],S.EKIMNO AS [Ekim No],CAST(S.SAFHA AS NVARCHAR(20)) AS [Safha] \r\n" +
+            ",CAST(ITEMS.NAME AS NVARCHAR(200)) AS [Kalem Adı],CAST(ITEMS.CODE AS NVARCHAR(50)) AS [Kalem Kodu] \r\n" +
+            ",1 AS [Kayıt Sayısı],ABS(S.MIKTAR) AS [Miktar],CAST(ABS(S.TUTAR) AS DECIMAL(20,2)) AS [Maliyet Tutarı] \r\n" +
+            ",CAST(ABS(ISNULL(K.KategoriTutari,0)) AS DECIMAL(20,2)) AS [Kategori Tutarı] \r\n" +
+            ",CAST(CASE WHEN " + fitapdatabase + ".DBO.F(ITEMS.CODE)='T' THEN ABS(ISNULL(K.D010Tutari,0)) ELSE 0 END AS DECIMAL(20,2)) AS [Tohum Tutarı] \r\n" +
+            ",CAST(CASE WHEN " + fitapdatabase + ".DBO.F(ITEMS.CODE)='T' THEN ABS(ISNULL(K.D010Tutari,0))/NULLIF(ABS(S.MIKTAR),0) ELSE 0 END AS DECIMAL(20,2)) AS [Tohum Birim Maliyeti] \r\n" +
+            ",CAST(CASE WHEN " + fitapdatabase + ".DBO.F(ITEMS.CODE)='T' THEN ABS(ISNULL(K.D010Tutari,0))/NULLIF(ABS(S.TUTAR),0)*100 ELSE 0 END AS DECIMAL(20,2)) AS [Tohum Payı %] \r\n" +
+            ",CAST(ABS(ABS(S.TUTAR)-ABS(ISNULL(K.KategoriTutari,0))) AS DECIMAL(20,2)) AS [Fark / Risk Tutarı] \r\n" +
+            ",S.LOGICAREF AS [Maliyet Hesap Ref] \r\n" +
+            ",CAST(CASE WHEN K.MALIYETHESAPREF IS NULL THEN N'Satış maliyet kaydının kategori dağılımı oluşmamış' ELSE N'Toplam maliyet ile kategori dağılımı eşleşmiyor' END AS NVARCHAR(300)) AS [Muhtemel Neden] \r\n" +
+            ",CAST(N'Maliyet hesap referansındaki kategori satırlarını ve toplam TUTAR güncellemesini karşılaştırın.' AS NVARCHAR(300)) AS [Önerilen Kontrol] \r\n" +
+            "FROM Satis S LEFT JOIN Kategori K ON K.MALIYETHESAPREF=S.LOGICAREF \r\n" +
+            "LEFT JOIN " + logodatabase + ".[dbo].LG_" + firmno + "_ITEMS ITEMS ON ITEMS.LOGICALREF=S.ITEMREF \r\n" +
+            "WHERE ABS(ABS(S.TUTAR)-ABS(ISNULL(K.KategoriTutari,0)))>0.01 \r\n" +
+            "UNION ALL \r\n" +
+            "SELECT CAST(N'Kritik' AS NVARCHAR(20)) AS [Önem],CAST(N'SMM/tohum raporunda tekrar riski' AS NVARCHAR(100)) AS [Kontrol] \r\n" +
+            ",SG.BRANCH AS [İşyeri],SG.EKIMNO AS [Ekim No],CAST(SG.SAFHA AS NVARCHAR(20)) AS [Safha] \r\n" +
+            ",CAST(CASE WHEN SG.UrunSayisi=1 THEN ITEMS.NAME ELSE N'Birden fazla ürün' END AS NVARCHAR(200)) AS [Kalem Adı] \r\n" +
+            ",CAST(CASE WHEN SG.UrunSayisi=1 THEN ITEMS.CODE ELSE N'Çoklu' END AS NVARCHAR(50)) AS [Kalem Kodu] \r\n" +
+            ",SG.KayitSayisi AS [Kayıt Sayısı],SG.Miktar AS [Miktar],CAST(SG.MaliyetTutari AS DECIMAL(20,2)) AS [Maliyet Tutarı] \r\n" +
+            ",CAST(SG.KategoriTutari AS DECIMAL(20,2)) AS [Kategori Tutarı] \r\n" +
+            ",CAST(SG.TohumTutari AS DECIMAL(20,2)) AS [Tohum Tutarı] \r\n" +
+            ",CAST(SG.TohumTutari/NULLIF(SG.Miktar,0) AS DECIMAL(20,2)) AS [Tohum Birim Maliyeti] \r\n" +
+            ",CAST(SG.TohumTutari/NULLIF(SG.MaliyetTutari,0)*100 AS DECIMAL(20,2)) AS [Tohum Payı %] \r\n" +
+            ",CAST(SG.MaliyetTutari*(SG.KayitSayisi-1) AS DECIMAL(20,2)) AS [Fark / Risk Tutarı] \r\n" +
+            ",CAST(NULL AS INT) AS [Maliyet Hesap Ref] \r\n" +
+            ",CAST(N'Aynı ekim, işyeri, safha ve aktivite için birden fazla 507 satış kaydı var; SMM ve tohum tutarı grup toplamını her kayıt için yeniden toplayabilir' AS NVARCHAR(300)) AS [Muhtemel Neden] \r\n" +
+            ",CAST(N'507 kayıtlarını ürün ve lot bazında inceleyin; satış raporu toplamını benzersiz maliyet referansı üzerinden karşılaştırın.' AS NVARCHAR(300)) AS [Önerilen Kontrol] \r\n" +
+            "FROM SatisGruplari SG LEFT JOIN " + logodatabase + ".[dbo].LG_" + firmno + "_ITEMS ITEMS ON ITEMS.LOGICALREF=SG.ITEMREF \r\n" +
+            "UNION ALL \r\n" +
+            "SELECT CAST(N'Kritik' AS NVARCHAR(20)) AS [Önem],CAST(N'Miktarsız maliyet kaydı' AS NVARCHAR(100)) AS [Kontrol] \r\n" +
+            ",S.BRANCH AS [İşyeri],S.EKIMNO AS [Ekim No],CAST(S.SAFHA AS NVARCHAR(20)) AS [Safha] \r\n" +
+            ",CAST(ITEMS.NAME AS NVARCHAR(200)) AS [Kalem Adı],CAST(ITEMS.CODE AS NVARCHAR(50)) AS [Kalem Kodu] \r\n" +
+            ",1 AS [Kayıt Sayısı],ABS(S.MIKTAR) AS [Miktar],CAST(ABS(S.TUTAR) AS DECIMAL(20,2)) AS [Maliyet Tutarı] \r\n" +
+            ",CAST(ABS(ISNULL(K.KategoriTutari,0)) AS DECIMAL(20,2)) AS [Kategori Tutarı] \r\n" +
+            ",CAST(CASE WHEN " + fitapdatabase + ".DBO.F(ITEMS.CODE)='T' THEN ABS(ISNULL(K.D010Tutari,0)) ELSE 0 END AS DECIMAL(20,2)) AS [Tohum Tutarı] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Tohum Birim Maliyeti] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Tohum Payı %] \r\n" +
+            ",CAST(ABS(S.TUTAR) AS DECIMAL(20,2)) AS [Fark / Risk Tutarı],S.LOGICAREF AS [Maliyet Hesap Ref] \r\n" +
+            ",CAST(N'Miktar sıfır olduğu halde satış maliyet tutarı oluşmuş' AS NVARCHAR(300)) AS [Muhtemel Neden] \r\n" +
+            ",CAST(N'Kaynak hareket miktarını ve maliyet satırının oluşturulma aşamasını kontrol edin.' AS NVARCHAR(300)) AS [Önerilen Kontrol] \r\n" +
+            "FROM Satis S LEFT JOIN Kategori K ON K.MALIYETHESAPREF=S.LOGICAREF \r\n" +
+            "LEFT JOIN " + logodatabase + ".[dbo].LG_" + firmno + "_ITEMS ITEMS ON ITEMS.LOGICALREF=S.ITEMREF \r\n" +
+            "WHERE ABS(S.MIKTAR)<0.000001 AND ABS(S.TUTAR)>0.01 \r\n";
 
             return _select;
         }
+
         public static string DagitimsizUniteHataTespitRaporu(string period, string versiyon)
         {
+            string yarimamulTablosu = "[ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "]";
+            string operasyonTablosu = "[ML_" + firmno + "_" + versiyon + "_MALIYETHESAP_OPERASYON_" + period + "]";
             string _select =
-            "SELECT[Ünite Kodu],[Ünite Adı] FROM [ML_"+firmno+"_"+ versiyon + "_YARIMAMUL_MIKTAR_" + period + "] WHERE[Ünite Kodu] NOT IN  \r\n" +
+            "IF OBJECT_ID(N'dbo." + yarimamulTablosu + "', N'U') IS NULL OR OBJECT_ID(N'dbo." + operasyonTablosu + "', N'U') IS NULL \r\n" +
+            "BEGIN SELECT CAST(NULL AS NVARCHAR(50)) AS [Ünite Kodu],CAST(NULL AS NVARCHAR(200)) AS [Ünite Adı],CAST(0 AS BIT) AS [Analiz Hazır] RETURN END \r\n" +
+            "SELECT[Ünite Kodu],[Ünite Adı],CAST(1 AS BIT) AS [Analiz Hazır] FROM [ML_"+firmno+"_"+ versiyon + "_YARIMAMUL_MIKTAR_" + period + "] WHERE[Ünite Kodu] NOT IN  \r\n" +
             "(  \r\n" +
             "SELECT [Ünite Kodu] FROM [ML_"+firmno+"_" + versiyon + "_MALIYETHESAP_OPERASYON_" + period + "]  \r\n" + 
             ")   \r\n" +

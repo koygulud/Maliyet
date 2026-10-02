@@ -26,9 +26,95 @@ namespace Maliyet
       
         DataTable dtUniteTutar;
         DataTable dtUniteMiktar;
+        IslemAkisYonetici islemAkisi;
         public AylikMaliyetHesaplama()
         {
             InitializeComponent();
+            islemAkisi = new IslemAkisYonetici(
+                txtIslemBaslik,
+                txtIslemAdim,
+                txtIslemAciklama,
+                txtIslemSayac,
+                progressIslem,
+                dt => gridIslemAkisi.ItemsSource = dt);
+        }
+
+        private List<IslemAkisAdimi> HazirlikAkisAdimlariniGetir()
+        {
+            List<IslemAkisAdimi> adimlar = new List<IslemAkisAdimi>();
+            HazirlikVersiyonAdimlariniEkle(adimlar, "01");
+            HazirlikVersiyonAdimlariniEkle(adimlar, "03");
+            adimlar.Add(new IslemAkisAdimi("haz_kontrol_yarimamul", "Yarımamul kontrolleri",
+                "Negatif dönem sonu, formül farkı, safha uyumsuzluğu ve satış tekrarları aranır."));
+            adimlar.Add(new IslemAkisAdimi("haz_kontrol_unite", "Dağıtımsız ünite kontrolü",
+                "Operasyon gideri atanamayan ünite olup olmadığı kontrol edilir."));
+            return adimlar;
+        }
+
+        private static void HazirlikVersiyonAdimlariniEkle(List<IslemAkisAdimi> adimlar, string versiyon)
+        {
+            string onEk = "haz" + versiyon + "_";
+            string adOnEk = "Versiyon " + versiyon + " - ";
+            adimlar.Add(new IslemAkisAdimi(onEk + "parametre", adOnEk + "dönem başı parametreleri",
+                "İlk maliyet dönemindeyse D012 ve D013 dönem başı değerleri alınır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "hareket", adOnEk + "Fitap hareketleri",
+                "Seçilen tarih aralığındaki üretim ve hareket kayıtları dönemsel çalışma alanına hazırlanır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "isyeri", adOnEk + "işyeri eşleştirmesi",
+                "Kayıtların Merkez veya Adana işyeri bilgileri güncellenir."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "asi", adOnEk + "anaç/üst bağlantıları",
+                "Aşılı ürünlerin anaç ve üst reçete bağlantıları hazırlanır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "temizle", adOnEk + "eski maliyet verisini temizleme",
+                "Aynı dönem ve versiyona ait önceki geçici maliyet sonuçları temizlenir."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "donembasi_malzeme", adOnEk + "malzeme dönem başı",
+                "Malzeme devri veya ilk dönem başlangıç değerleri maliyet tablosuna alınır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "lotsuz", adOnEk + "lotsuz malzeme maliyeti",
+                "Lot takibi olmayan malzeme giriş ve sarflarının maliyetleri hesaplanır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "lotlu", adOnEk + "lotlu malzeme maliyeti",
+                "Lot takibi olan malzemelerin maliyetleri ilgili lotlara dağıtılır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "donembasi_yarimamul", adOnEk + "yarımamul dönem başı",
+                "İlk maliyet dönemindeyse yarımamul başlangıç miktar ve tutarları oluşturulur."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "yarimamul", adOnEk + "yarımamul miktar tablosu",
+                "Stok, üretim, transfer, sarf, kayıp ve satış hareketleri ekim/safha bazında birleştirilir."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "katsayi", adOnEk + "operasyon katsayıları",
+                "Ünite giderlerinin ürünlere dağıtılmasında kullanılacak operasyon katsayıları hesaplanır."));
+            adimlar.Add(new IslemAkisAdimi(onEk + "operasyon", adOnEk + "operasyon maliyet tablosu",
+                "Dağıtılacak operasyon giderleri dönem ve versiyon bazında hazırlanır."));
+        }
+
+        private static List<IslemAkisAdimi> MaliyetAkisAdimlariniGetir()
+        {
+            return new List<IslemAkisAdimi>
+            {
+                new IslemAkisAdimi("maliyet_on_kontrol", "Maliyet öncesi kontroller", "Yarımamul hataları ve dağıtımsız üniteler güncel veriden yeniden kontrol edilir."),
+                new IslemAkisAdimi("maliyet_f_hesap", "Düz fide maliyeti", "Düz fide üretim safhalarındaki malzeme ve operasyon maliyetleri ekimlere dağıtılır."),
+                new IslemAkisAdimi("maliyet_f_transfer", "Düz fide transferleri", "Düz fidelerin ünite ve safhalar arasındaki transfer maliyetleri aktarılır."),
+                new IslemAkisAdimi("maliyet_f_cimlenme", "Düz fide çimlenme kaybı", "Çimlenme kaybı miktarlarına oluşan birim maliyet uygulanır."),
+                new IslemAkisAdimi("maliyet_f_cop", "Düz fide çöp maliyeti", "Çöp hareketleri maliyetli çıkış olarak hesaplanır."),
+                new IslemAkisAdimi("maliyet_f_satis", "Düz fide satış maliyeti", "Satılan düz fide miktarlarına ilgili ekim maliyeti aktarılır."),
+                new IslemAkisAdimi("maliyet_anac_ust", "Anaç ve üst sarfları", "Aşılı ürün için kullanılan anaç ve üst ürünlerin maliyetleri sarf edilir."),
+                new IslemAkisAdimi("maliyet_a_hesap", "Aşılı fide maliyeti", "Aşılı fide üretim safhalarındaki maliyetler ekimlere dağıtılır."),
+                new IslemAkisAdimi("maliyet_a_transfer", "Aşılı fide transferleri", "Aşılı fidelerin ünite ve safhalar arasındaki transfer maliyetleri aktarılır."),
+                new IslemAkisAdimi("maliyet_a_cimlenme", "Aşılı fide çimlenme kaybı", "Aşılı ürünlerdeki çimlenme kaybı maliyetli çıkış olarak hesaplanır."),
+                new IslemAkisAdimi("maliyet_a_cop", "Aşılı fide çöp maliyeti", "Aşılı fide çöp hareketlerine oluşan maliyet aktarılır."),
+                new IslemAkisAdimi("maliyet_a_satis", "Aşılı fide satış maliyeti", "Satılan aşılı fide miktarlarına ilgili ekim maliyeti aktarılır."),
+                new IslemAkisAdimi("maliyet_arasafha_sayim", "Ara safha sayım farkları", "Çimlendirme ve aşı yataklarındaki sayım farkları maliyetli çıkış olarak işlenir."),
+                new IslemAkisAdimi("maliyet_donemsonu", "Dönem sonu maliyeti", "Kalan miktarlar ve kategori tutarları dönem sonu stok maliyetine dönüştürülür."),
+                new IslemAkisAdimi("maliyet_sonuc", "Maliyet sonuç kontrolü", "Kategori toplamı, SMM/tohum tekrar riski ve miktarsız maliyet kayıtları analiz edilir.")
+            };
+        }
+
+        private void IslemAkisiSekmesiniAc()
+        {
+            int index = tabView.Items.IndexOf(pnlIslemAkisi);
+            if (index >= 0)
+            {
+                tabView.SelectedTabIndex = index;
+            }
+        }
+
+        private void IslemKontrolleriniAyarla(bool etkin)
+        {
+            ribbonControlDagitimHazirlik.IsEnabled = etkin;
         }
 
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
@@ -41,7 +127,6 @@ namespace Maliyet
                     init = true;
                     PeriodDoldur();
                     VersiyonDoldur();
-                    SorguDoldur();
                     barRadioComboboxVersiyon.EditValue = "03";
                 }
             }
@@ -64,15 +149,37 @@ namespace Maliyet
 
         private void btnPrint_ItemClick(object sender, ItemClickEventArgs e)
         {
+            if (tabView.SelectedItem == null)
+            {
+                return;
+            }
+
             if (tabView.SelectedItem.Name == pnlYarimamulDurum.Name)
             {
                 tableViewYarimamulDurum.ShowPrintPreviewDialog(((MainWindow)(Window.GetWindow(this))));
+            }
+            else if (tabView.SelectedItem.Name == pnlMaliyetSonucAnalizi.Name)
+            {
+                tableViewMaliyetSonucAnalizi.ShowPrintPreviewDialog(((MainWindow)(Window.GetWindow(this))));
+            }
+            else if (tabView.SelectedItem.Name == pnlDagitimsizUnite.Name)
+            {
+                tableViewDagitimsizUnite.ShowPrintPreviewDialog(((MainWindow)(Window.GetWindow(this))));
+            }
+            else if (tabView.SelectedItem.Name == pnlIslemAkisi.Name)
+            {
+                tableViewIslemAkisi.ShowPrintPreviewDialog(((MainWindow)(Window.GetWindow(this))));
             }
 
         }
 
         private void btnExcel_Click_1(object sender, ItemClickEventArgs e)
         {
+            if (tabView.SelectedItem == null)
+            {
+                return;
+            }
+
             var dlg = new SaveFileDialog();
             //dlg.Filter = "*.xls";
             var result = dlg.ShowDialog();
@@ -83,6 +190,18 @@ namespace Maliyet
                 if (tabView.SelectedItem.Name == pnlYarimamulDurum.Name)
                 {
                     tableViewYarimamulDurum.ExportToXls(dlg.FileName + ".xls");
+                }
+                else if (tabView.SelectedItem.Name == pnlMaliyetSonucAnalizi.Name)
+                {
+                    tableViewMaliyetSonucAnalizi.ExportToXls(dlg.FileName + ".xls");
+                }
+                else if (tabView.SelectedItem.Name == pnlDagitimsizUnite.Name)
+                {
+                    tableViewDagitimsizUnite.ExportToXls(dlg.FileName + ".xls");
+                }
+                else if (tabView.SelectedItem.Name == pnlIslemAkisi.Name)
+                {
+                    tableViewIslemAkisi.ExportToXls(dlg.FileName + ".xls");
                 }
 
                 DXMessageBox.Show("Aktarım Tamamlandı", "", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -98,15 +217,259 @@ namespace Maliyet
 
         private void SorguDoldur()
         {
-            if (barRadioComboboxPeriod.EditValue == null)
+            DataRow period = SeciliPeriodiGetir();
+            if (period == null)
             {
                 DXMessageBox.Show("Lütfen Period Seçiniz");
                 return;
             }
 
-             
+            if (barRadioComboboxVersiyon.EditValue == null)
+            {
+                DXMessageBox.Show("Lütfen Versiyon Seçiniz");
+                return;
+            }
 
+            string versiyon = barRadioComboboxVersiyon.EditValue.ToString();
+            YarimamulAnaliziYukle(period, versiyon);
+            MaliyetSonucAnaliziYukle(period, versiyon);
+            DagitimsizUniteAnaliziYukle(period, versiyon);
+        }
 
+        private DataRow SeciliPeriodiGetir()
+        {
+            if (barRadioComboboxPeriod.EditValue == null)
+            {
+                return null;
+            }
+
+            DataTable dtPeriod = Command.ReturnDTable(Sqltext.PeriodListe(""), "Period");
+            return dtPeriod.AsEnumerable().FirstOrDefault(p =>
+                p["LOGICALREF"].ToString() == barRadioComboboxPeriod.EditValue.ToString());
+        }
+
+        private bool YarimamulAnaliziYukle(DataRow period, string versiyon)
+        {
+            DataTable dt = Command.ReturnDTable(
+                Sqltext.YarimamulHataTespitRaporu(period["KOD"].ToString(), versiyon),
+                "YarimamulHataTespit");
+
+            bool analizHazir = dt.Columns.Contains("Analiz Hazır") &&
+                !dt.AsEnumerable().Any(r => r["Analiz Hazır"] == DBNull.Value || !Convert.ToBoolean(r["Analiz Hazır"]));
+            if (!dt.Columns.Contains("Durum") || !dt.Columns.Contains("Muhtemel Neden") || !analizHazir)
+            {
+                gridYarimamulDurum.ItemsSource = dt;
+                pnlYarimamulDurum.Caption = "Yarımamul Kontrolleri (oluşturulamadı)";
+                return false;
+            }
+
+            dt = YarimamulAnalizKolonlariniEkle(dt);
+            gridYarimamulDurum.ItemsSource = dt;
+            YarimamulAnalizOzetiniGuncelle(dt);
+            return true;
+        }
+
+        private DataTable YarimamulAnalizKolonlariniEkle(DataTable dt)
+        {
+            if (!dt.Columns.Contains("Önem"))
+            {
+                dt.Columns.Add("Önem", typeof(string));
+            }
+            if (!dt.Columns.Contains("Etki"))
+            {
+                dt.Columns.Add("Etki", typeof(decimal));
+            }
+            if (!dt.Columns.Contains("Önerilen Kontrol"))
+            {
+                dt.Columns.Add("Önerilen Kontrol", typeof(string));
+            }
+            if (!dt.Columns.Contains("Önem Sıra"))
+            {
+                dt.Columns.Add("Önem Sıra", typeof(int));
+            }
+
+            foreach (DataRow row in dt.Rows)
+            {
+                string durum = Convert.ToString(row["Durum"]);
+                string neden = Convert.ToString(row["Muhtemel Neden"]);
+                string onem = "Uyarı";
+                int onemSira = 3;
+
+                if (MetinIcerir(durum, "Dönem sonu negatif") ||
+                    MetinIcerir(durum, "formül farkı") ||
+                    MetinIcerir(durum, "Aşı girişi olmayan") ||
+                    MetinIcerir(durum, "birden fazla ekime") ||
+                    MetinIcerir(neden, "birden fazla ekime"))
+                {
+                    onem = "Kritik";
+                    onemSira = 1;
+                }
+                else if (MetinIcerir(durum, "Sarf ve üretim"))
+                {
+                    onem = "Yüksek";
+                    onemSira = 2;
+                }
+
+                decimal etki = Math.Abs(SayisalDeger(row, "DS Stok"));
+                if (etki == 0)
+                {
+                    etki = Math.Abs(SayisalDeger(row, "Miktar"));
+                }
+
+                row["Önem"] = onem;
+                row["Önem Sıra"] = onemSira;
+                row["Etki"] = etki;
+                row["Önerilen Kontrol"] = OnerilenKontroluGetir(durum, neden);
+            }
+
+            DataView sirali = new DataView(dt);
+            sirali.Sort = "[Önem Sıra] ASC, [Etki] DESC";
+            return sirali.ToTable();
+        }
+
+        private string OnerilenKontroluGetir(string durum, string neden)
+        {
+            if (MetinIcerir(durum, "birden fazla ekime") || MetinIcerir(neden, "birden fazla ekime"))
+            {
+                return "Sevkiyat PLANNO/EKIMNO bilgisini ve aynı satışın kaç ekime yazıldığını karşılaştırın.";
+            }
+            if (MetinIcerir(durum, "formül farkı"))
+            {
+                return "DS stok formülünü yeniden hesaplayın ve dönem sonu prosedürünün tamamlandığını kontrol edin.";
+            }
+            if (MetinIcerir(neden, "Satış miktarı"))
+            {
+                return "Sevkiyat miktarını stok + üretim + transfer toplamıyla karşılaştırın.";
+            }
+            if (MetinIcerir(neden, "çimlenme çöp"))
+            {
+                return "Sayım ve çimlenme kaybı hareketlerinin tarih ve miktarlarını kontrol edin.";
+            }
+            if (MetinIcerir(neden, "Sarf çıkışı"))
+            {
+                return "Sarfın kaynak ve hedef safhalarını ekim ve işyeri bazında karşılaştırın.";
+            }
+            if (MetinIcerir(durum, "Sarf ve üretim"))
+            {
+                return "Önceki safha sarfı ile sonraki safha üretimini ekim ve işyeri bazında karşılaştırın.";
+            }
+            if (MetinIcerir(durum, "Aşı girişi olmayan"))
+            {
+                return "Anaç/üst bağlantısını ve STCOMPLN reçete satırlarını kontrol edin.";
+            }
+            if (MetinIcerir(durum, "ekimhane ve aşı odaları"))
+            {
+                return "Sonraki safhaya üretim veya transfer kaydının oluşup oluşmadığını kontrol edin.";
+            }
+
+            return "Ekim, işyeri ve safha hareketlerini kaynak kayıtlarla karşılaştırın.";
+        }
+
+        private void YarimamulAnalizOzetiniGuncelle(DataTable dt)
+        {
+            int kritik = dt.AsEnumerable().Count(r => Convert.ToString(r["Önem"]) == "Kritik");
+            int satisRiski = dt.AsEnumerable().Count(r =>
+                MetinIcerir(Convert.ToString(r["Durum"]), "birden fazla ekime") ||
+                MetinIcerir(Convert.ToString(r["Muhtemel Neden"]), "birden fazla ekime"));
+            decimal negatifDs = dt.AsEnumerable()
+                .Where(r => MetinIcerir(Convert.ToString(r["Durum"]), "Dönem sonu negatif"))
+                .Select(r => SayisalDeger(r, "DS Stok"))
+                .Where(v => v < 0)
+                .Sum(v => Math.Abs(v));
+
+            txtYarimamulToplam.Text = dt.Rows.Count.ToString("N0");
+            txtYarimamulKritik.Text = kritik.ToString("N0");
+            txtYarimamulNegatif.Text = negatifDs.ToString("N2");
+            txtYarimamulSatisRiski.Text = satisRiski.ToString("N0");
+            pnlYarimamulDurum.Caption = "Yarımamul Kontrolleri (" + dt.Rows.Count.ToString("N0") + ")";
+        }
+
+        private bool MaliyetSonucAnaliziYukle(DataRow period, string versiyon)
+        {
+            DataTable dt = Command.ReturnDTable(
+                Sqltext.MaliyetSonucHataTespitRaporu(period["KOD"].ToString(), versiyon),
+                "MaliyetSonucHataTespit");
+
+            if (!dt.Columns.Contains("Önem") || !dt.Columns.Contains("Kontrol") ||
+                !dt.Columns.Contains("Fark / Risk Tutarı"))
+            {
+                gridMaliyetSonucAnalizi.ItemsSource = null;
+                pnlMaliyetSonucAnalizi.Caption = "Maliyet Sonuç Kontrolleri (oluşturulamadı)";
+                return false;
+            }
+            if (dt.AsEnumerable().Any(r => Convert.ToString(r["Kontrol"]) == "Maliyet sonucu bulunamadı"))
+            {
+                gridMaliyetSonucAnalizi.ItemsSource = dt;
+                MaliyetSonucAnalizOzetiniGuncelle(dt);
+                pnlMaliyetSonucAnalizi.Caption = "Maliyet Sonuç Kontrolleri (oluşturulamadı)";
+                return false;
+            }
+            if (!dt.Columns.Contains("Önem Sıra"))
+            {
+                dt.Columns.Add("Önem Sıra", typeof(int));
+            }
+
+            foreach (DataRow row in dt.Rows)
+            {
+                row["Önem Sıra"] = Convert.ToString(row["Önem"]) == "Kritik" ? 1 : 2;
+            }
+
+            DataView sirali = new DataView(dt);
+            sirali.Sort = "[Önem Sıra] ASC, [Fark / Risk Tutarı] DESC";
+            dt = sirali.ToTable();
+            gridMaliyetSonucAnalizi.ItemsSource = dt;
+            MaliyetSonucAnalizOzetiniGuncelle(dt);
+            return true;
+        }
+
+        private void MaliyetSonucAnalizOzetiniGuncelle(DataTable dt)
+        {
+            int kritik = dt.AsEnumerable().Count(r => Convert.ToString(r["Önem"]) == "Kritik");
+            int tekrarRiski = dt.AsEnumerable().Count(r =>
+                MetinIcerir(Convert.ToString(r["Kontrol"]), "tekrar riski"));
+            decimal risk = dt.AsEnumerable().Sum(r => Math.Abs(SayisalDeger(r, "Fark / Risk Tutarı")));
+
+            txtMaliyetSonucToplam.Text = dt.Rows.Count.ToString("N0");
+            txtMaliyetSonucKritik.Text = kritik.ToString("N0");
+            txtMaliyetSonucRisk.Text = risk.ToString("N2");
+            txtMaliyetSonucTekrar.Text = tekrarRiski.ToString("N0");
+            pnlMaliyetSonucAnalizi.Caption = "Maliyet Sonuç Kontrolleri (" + dt.Rows.Count.ToString("N0") + ")";
+        }
+
+        private bool DagitimsizUniteAnaliziYukle(DataRow period, string versiyon)
+        {
+            DataTable dt = Command.ReturnDTable(
+                Sqltext.DagitimsizUniteHataTespitRaporu(period["KOD"].ToString(), versiyon),
+                "DagitimsizUniteHataTespit");
+            bool analizHazir = dt.Columns.Contains("Analiz Hazır") &&
+                !dt.AsEnumerable().Any(r => r["Analiz Hazır"] == DBNull.Value || !Convert.ToBoolean(r["Analiz Hazır"]));
+            if (!dt.Columns.Contains("Ünite Kodu") || !dt.Columns.Contains("Ünite Adı") || !analizHazir)
+            {
+                gridDagitimsizUnite.ItemsSource = dt;
+                pnlDagitimsizUnite.Caption = "Dağıtımsız Ünite (oluşturulamadı)";
+                return false;
+            }
+
+            gridDagitimsizUnite.ItemsSource = dt;
+            pnlDagitimsizUnite.Caption = "Dağıtımsız Ünite (" + dt.Rows.Count.ToString("N0") + ")";
+            return true;
+        }
+
+        private static bool MetinIcerir(string kaynak, string aranan)
+        {
+            return !String.IsNullOrEmpty(kaynak) &&
+                kaynak.IndexOf(aranan, StringComparison.CurrentCultureIgnoreCase) >= 0;
+        }
+
+        private static decimal SayisalDeger(DataRow row, string kolon)
+        {
+            if (!row.Table.Columns.Contains(kolon) || row[kolon] == DBNull.Value)
+            {
+                return 0;
+            }
+
+            decimal deger;
+            return Decimal.TryParse(row[kolon].ToString(), out deger) ? deger : 0;
         }
 
         private void btnRefresh_ItemClick(object sender, ItemClickEventArgs e)
@@ -128,34 +491,47 @@ namespace Maliyet
 
         private void radioComboboxIslem_EditValueChanged(object sender, RoutedEventArgs e)
         {
-            
+            gridYarimamulDurum.ItemsSource = null;
+            gridMaliyetSonucAnalizi.ItemsSource = null;
+            gridDagitimsizUnite.ItemsSource = null;
+            txtYarimamulToplam.Text = "0";
+            txtYarimamulKritik.Text = "0";
+            txtYarimamulNegatif.Text = "0,00";
+            txtYarimamulSatisRiski.Text = "0";
+            txtMaliyetSonucToplam.Text = "0";
+            txtMaliyetSonucKritik.Text = "0";
+            txtMaliyetSonucRisk.Text = "0,00";
+            txtMaliyetSonucTekrar.Text = "0";
+            pnlYarimamulDurum.Caption = "Yarımamul Kontrolleri";
+            pnlMaliyetSonucAnalizi.Caption = "Maliyet Sonuç Kontrolleri";
+            pnlDagitimsizUnite.Caption = "Dağıtımsız Ünite";
         }
 
         private void tabView_SelectedItemChanged(object sender, DevExpress.Xpf.Docking.Base.SelectedItemChangedEventArgs e)
         {
-            string versiyon = "";
-            if (barRadioComboboxVersiyon.EditValue != null)
-            {
-                versiyon = barRadioComboboxVersiyon.EditValue.ToString();
-            }
-            else
+            if (e.Item == null || barRadioComboboxVersiyon.EditValue == null)
             {
                 return;
             }
+
+            DataRow period = SeciliPeriodiGetir();
+            if (period == null)
+            {
+                return;
+            }
+
+            string versiyon = barRadioComboboxVersiyon.EditValue.ToString();
             if (e.Item.Name == pnlDagitimsizUnite.Name)
             {
-                DataTable dtPeriod = Command.ReturnDTable(Sqltext.PeriodListe(""), "Period");
-                string period = dtPeriod.AsEnumerable().Where(p => p["LOGICALREF"].ToString() == barRadioComboboxPeriod.EditValue.ToString()).FirstOrDefault()["KOD"].ToString();
-                DataTable dtDagitimsizUnite = Command.ReturnDTable(Sqltext.DagitimsizUniteHataTespitRaporu(period, versiyon), "DagitimsizUniteHataTespit");
-                gridDagitimsizUnite.ItemsSource = dtDagitimsizUnite;
+                DagitimsizUniteAnaliziYukle(period, versiyon);
             }
             else if (e.Item.Name == pnlYarimamulDurum.Name)
             {
-                DataTable dtPeriod = Command.ReturnDTable(Sqltext.PeriodListe(""), "Period");
-                string period = dtPeriod.AsEnumerable().Where(p => p["LOGICALREF"].ToString() == barRadioComboboxPeriod.EditValue.ToString()).FirstOrDefault()["KOD"].ToString();
-
-                DataTable dtYarimamulDurum = Command.ReturnDTable(Sqltext.YarimamulHataTespitRaporu(period, versiyon), "YarimamulHataTespit");
-                gridYarimamulDurum.ItemsSource = dtYarimamulDurum;
+                YarimamulAnaliziYukle(period, versiyon);
+            }
+            else if (e.Item.Name == pnlMaliyetSonucAnalizi.Name)
+            {
+                MaliyetSonucAnaliziYukle(period, versiyon);
             }
         }
 
@@ -5351,10 +5727,13 @@ namespace Maliyet
             DonemBasiInsertYariMamul(period, versiyon, D012, D013); //Dönem başı insert artık hem yarımamul hem hammedde için var 
         }
        
-    private void hesaplamaOncesiIslemlerMalzeme(DataRow period, string versiyon)
+    private void hesaplamaOncesiIslemlerMalzeme(DataRow period, string versiyon, string akisOnEk)
         {
+            islemAkisi.AdimBaslat(akisOnEk + "temizle");
             StaticMethods.MaliyetHesapDelete(period["KOD"].ToString(), versiyon);
+            islemAkisi.AdimTamamla("Önceki geçici maliyet kayıtları temizlendi.");
 
+            islemAkisi.AdimBaslat(akisOnEk + "donembasi_malzeme");
             DataTable dtDonembasi = Command.ReturnDTable(Sqltext.PeriodListe(" and DONEMBASI = 1"), "Period");
 
             if (period["KOD"].ToString() == dtDonembasi.Rows[0]["KOD"].ToString() ) //Kasım ayında artık dönembaşından kayıt alınmayacak // || period["KOD"].ToString() =="Ocak-2021"
@@ -5379,28 +5758,57 @@ namespace Maliyet
 
                 StaticMethods.DonemBasiInsertBaslangic(period, versiyon);
             }
-            //DonemBasiInsert(period); 
-            // MessageBox.Show("Hesaplama : 30"); 
+            islemAkisi.AdimTamamla("Malzeme dönem başı ve devreden tutarlar hazırlandı.");
+
+            islemAkisi.AdimBaslat(akisOnEk + "lotsuz");
             StaticMethods.Lotsuzhesapla(versiyon, period);
-            // MessageBox.Show("Hesaplama : 50");
+            islemAkisi.AdimTamamla("Lotsuz malzeme maliyetleri hesaplandı.");
+
+            islemAkisi.AdimBaslat(akisOnEk + "lotlu");
             StaticMethods.Lotluhesapla(versiyon, period);
-            // MessageBox.Show("Hesaplama : 60"); 
+            islemAkisi.AdimTamamla("Lotlu malzeme maliyetleri hesaplandı.");
         }
 
 
         private string MaliyetCalistir(DataRow period,string versiyon)
         {
+            islemAkisi.AdimBaslat("maliyet_on_kontrol");
+            bool yarimamulAnaliziHazir = YarimamulAnaliziYukle(period, versiyon);
+            bool dagitimsizUniteAnaliziHazir = DagitimsizUniteAnaliziYukle(period, versiyon);
+            if (!yarimamulAnaliziHazir || !dagitimsizUniteAnaliziHazir)
+            {
+                islemAkisi.AdimUyari("Maliyet öncesi kontrol raporlarından biri oluşturulamadı.");
+                DXMessageBox.Show("Maliyet öncesi kontroller oluşturulamadığı için işlem başlatılmadı.",
+                    "Maliyet Kontrolü", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return "";
+            }
+
             if (gridYarimamulDurum.ItemsSource != null)
             {
-                if (((DataTable)gridYarimamulDurum.ItemsSource).Rows.Count > 0)
+                DataTable yarimamulAnalizi = (DataTable)gridYarimamulDurum.ItemsSource;
+                if (yarimamulAnalizi.Rows.Count > 0)
                 {
-                    //MessageBox.Show("Yarımamul miktarlarında hata tespit edildiği için maliyet çalıştırma işlemi iptal edildi.");
-                    if (DXMessageBox.Show("Yarımamul miktarlarında hata tespit edildi. Yine de devam etmek ister misiniz?", "Yarı Mamul Miktar Tablosu", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+                    int kritik = yarimamulAnalizi.AsEnumerable()
+                        .Count(r => Convert.ToString(r["Önem"]) == "Kritik");
+                    decimal negatifDs = yarimamulAnalizi.AsEnumerable()
+                        .Where(r => MetinIcerir(Convert.ToString(r["Durum"]), "Dönem sonu negatif"))
+                        .Select(r => SayisalDeger(r, "DS Stok"))
+                        .Where(v => v < 0)
+                        .Sum(v => Math.Abs(v));
+                    string mesaj = yarimamulAnalizi.Rows.Count.ToString("N0") +
+                        " kontrol kaydı bulundu; " + kritik.ToString("N0") +
+                        " tanesi kritik. Negatif DS toplamı: " + negatifDs.ToString("N2") +
+                        ". Yine de devam etmek ister misiniz?";
+
+                    if (DXMessageBox.Show(mesaj, "Yarımamul Kontrolleri", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
                     {
 
                     }
                     else
-                    { return ""; } 
+                    {
+                        islemAkisi.AdimUyari("Kullanıcı yarımamul uyarıları nedeniyle maliyeti başlatmadı.");
+                        return "";
+                    }
                 }
             }
 
@@ -5408,44 +5816,77 @@ namespace Maliyet
             {
                 if (((DataTable)gridDagitimsizUnite.ItemsSource).Rows.Count > 0)
                 {
+                    islemAkisi.AdimUyari("Dağıtımı olmayan ünite bulundu.");
                     MessageBox.Show("Dağıtımı olmayan üniteler tespit için maliyet çalıştırma işlemi iptal edildi.");
                     return "";
                 }
             }
-              
-            Stopwatch sw = new Stopwatch();
-            sw.Start();
-           
-            yarimamulhesapla(period, versiyon, "F", "");
-           
-            yarimamultransfer(period, versiyon,"F");
-          
-            YariMamulCikis(period, versiyon, "11", "F");
-       
-            YariMamulCikis(period, versiyon, "14", "F");
-       
-            YariMamulCikis(period, versiyon,"7", "F");
 
+            islemAkisi.AdimTamamla("Maliyet öncesi kontroller tamamlandı.");
+            Stopwatch sw = Stopwatch.StartNew();
+
+            islemAkisi.AdimBaslat("maliyet_f_hesap");
+            yarimamulhesapla(period, versiyon, "F", "");
+            islemAkisi.AdimTamamla("Düz fide üretim maliyetleri dağıtıldı.");
+
+            islemAkisi.AdimBaslat("maliyet_f_transfer");
+            yarimamultransfer(period, versiyon,"F");
+            islemAkisi.AdimTamamla("Düz fide transfer maliyetleri aktarıldı.");
+
+            islemAkisi.AdimBaslat("maliyet_f_cimlenme");
+            YariMamulCikis(period, versiyon, "11", "F");
+            islemAkisi.AdimTamamla("Düz fide çimlenme kaybı maliyetlendirildi.");
+
+            islemAkisi.AdimBaslat("maliyet_f_cop");
+            YariMamulCikis(period, versiyon, "14", "F");
+            islemAkisi.AdimTamamla("Düz fide çöp hareketleri maliyetlendirildi.");
+
+            islemAkisi.AdimBaslat("maliyet_f_satis");
+            YariMamulCikis(period, versiyon,"7", "F");
+            islemAkisi.AdimTamamla("Düz fide satış maliyetleri oluşturuldu.");
+
+            islemAkisi.AdimBaslat("maliyet_anac_ust");
             DataTable sarftoplam = Command.ReturnDTable(Sqltext.FitapSarfEdilecekAnacUst(""+Sqltext.firmno+"", period["KOD"].ToString(), barRadioComboboxVersiyon.EditValue.ToString()), ""); //sarf edilen toplam 
             foreach (DataRow drsarfedilenustler in sarftoplam.Rows)
             { 
                 yarimamulsarfislemi(period, versiyon, drsarfedilenustler["Ekim No"].ToString(), drsarfedilenustler["ACTLINE"].ToString(), Convert.ToInt32(drsarfedilenustler["ITEMREF"]), drsarfedilenustler["GRUPKODU"].ToString(), Convert.ToDecimal(drsarfedilenustler["Sarf"]), "12", Convert.ToInt32(drsarfedilenustler["BRANCH"]));
-                //StaticMethods.MaliyetHesapUpdateTrcode(period["KOD"].ToString(), versiyon, 12, 11, drsarfedilenustler["Ekim No"].ToString(), drsarfedilenustler["ACTLINE"].ToString(), drsarfedilenustler["GRUPKODU"].ToString(), Convert.ToInt32(drsarfedilenustler["BRANCH"]));
             }
-            
+            islemAkisi.AdimTamamla(sarftoplam.Rows.Count.ToString("N0") + " anaç/üst sarf kaydı işlendi.");
+
+            islemAkisi.AdimBaslat("maliyet_a_hesap");
             yarimamulhesapla(period, versiyon, "A", "");
-      
+            islemAkisi.AdimTamamla("Aşılı fide üretim maliyetleri dağıtıldı.");
+
+            islemAkisi.AdimBaslat("maliyet_a_transfer");
             yarimamultransfer(period, versiyon, "A");
-             
+            islemAkisi.AdimTamamla("Aşılı fide transfer maliyetleri aktarıldı.");
+
+            islemAkisi.AdimBaslat("maliyet_a_cimlenme");
             YariMamulCikis(period, versiyon, "11","A");
-          
+            islemAkisi.AdimTamamla("Aşılı fide çimlenme kaybı maliyetlendirildi.");
+
+            islemAkisi.AdimBaslat("maliyet_a_cop");
             YariMamulCikis(period, versiyon, "14", "A");
-            
+            islemAkisi.AdimTamamla("Aşılı fide çöp hareketleri maliyetlendirildi.");
+
+            islemAkisi.AdimBaslat("maliyet_a_satis");
             YariMamulCikis(period, versiyon, "7", "A");
+            islemAkisi.AdimTamamla("Aşılı fide satış maliyetleri oluşturuldu.");
 
+            // Sayim esitlemesi safha 2 (cimlendirme) ve safha 4 (asi yataklari) icin de
+            // fark yazdigindan, o cikislar da maliyetlendirilmeli. Aksi halde miktar
+            // hareket eder, tutar hareket etmez ve yeni bir dengesizlik olusur.
+            islemAkisi.AdimBaslat("maliyet_arasafha_sayim");
+            YariMamulCikis(period, versiyon, "11", "F", "2");
+            YariMamulCikis(period, versiyon, "11", "A", "2");
+            YariMamulCikis(period, versiyon, "11", "F", "4");
+            YariMamulCikis(period, versiyon, "11", "A", "4");
+            islemAkisi.AdimTamamla("Çimlendirme ve aşı yatağı sayım farkları maliyetlendirildi.");
 
+            islemAkisi.AdimBaslat("maliyet_donemsonu");
             DonemSonuInsert(period, versiyon);
-          
+            islemAkisi.AdimTamamla("Dönem sonu miktar ve kategori tutarları hesaplandı.");
+
             sw.Stop();
 
             string result = String.Format("Toplam Süre: {0:hh\\:mm\\:ss}", sw.Elapsed);
@@ -5453,32 +5894,71 @@ namespace Maliyet
         }
         private void btnRepeat_ItemClick(object sender, ItemClickEventArgs e)
         {
-            string error = "";
-            //  DXSplashScreen.Show<LoadingWindow>();
+            bool akisBasladi = false;
             try
             {
-
+                if (barRadioComboboxVersiyon.EditValue == null)
+                {
+                    throw new InvalidOperationException("Maliyet için bir versiyon seçiniz.");
+                }
                 string versiyon = barRadioComboboxVersiyon.EditValue.ToString();
                 DataTable dtPeriod = Command.ReturnDTable(Sqltext.PeriodListe(""), "Period");
-                DataRow period =dtPeriod.AsEnumerable().Where(p => Convert.ToInt32(p["LOGICALREF"]) == Convert.ToInt32(barRadioComboboxPeriod.EditValue)).FirstOrDefault();
+                DataRow period = dtPeriod.AsEnumerable().FirstOrDefault(p =>
+                    barRadioComboboxPeriod.EditValue != null &&
+                    p["LOGICALREF"].ToString() == barRadioComboboxPeriod.EditValue.ToString());
+                if (period == null)
+                {
+                    throw new InvalidOperationException("Maliyet için bir dönem seçiniz.");
+                }
+
+                islemAkisi.Baslat("Maliyet hesaplanıyor", MaliyetAkisAdimlariniGetir());
+                akisBasladi = true;
+                IslemAkisiSekmesiniAc();
+                IslemKontrolleriniAyarla(false);
 
                 string result = MaliyetCalistir(period,versiyon);
-                MessageBox.Show("Maliyet çalıştırma işlem tamamlandı. " + result);
+                if (String.IsNullOrEmpty(result))
+                {
+                    islemAkisi.Iptal("Maliyet hesaplama başlatılmadı veya kullanıcı tarafından iptal edildi.");
+                    return;
+                }
+
+                islemAkisi.AdimBaslat("maliyet_sonuc");
+                bool sonucAnaliziHazir = MaliyetSonucAnaliziYukle(period, versiyon);
+                if (!sonucAnaliziHazir)
+                {
+                    islemAkisi.AdimUyari("Maliyet tamamlandı ancak sonuç kontrolü oluşturulamadı.");
+                    islemAkisi.Tamamla("Maliyet tamamlandı, sonuç kontrolü uyarılı");
+                    MessageBox.Show("Maliyet çalıştırma işlemi tamamlandı. " + result +
+                        ". Sonuç kontrolü oluşturulamadı.");
+                    return;
+                }
+
+                DataTable sonucAnalizi = gridMaliyetSonucAnalizi.ItemsSource as DataTable;
+                int sonucSayisi = sonucAnalizi == null ? 0 : sonucAnalizi.Rows.Count;
+                islemAkisi.AdimTamamla(sonucSayisi.ToString("N0") + " sonuç kontrol kaydı bulundu.");
+                islemAkisi.Tamamla("Maliyet ve sonuç kontrolleri tamamlandı");
+                if (sonucSayisi > 0)
+                {
+                    tabView.SelectedTabIndex = 1;
+                }
+
+                MessageBox.Show("Maliyet çalıştırma işlemi tamamlandı. " + result +
+                    ". Sonuç kontrolü: " + sonucSayisi.ToString("N0") + " kayıt.");
 
             }
             catch (Exception ex)
             {
-
-                MessageBox.Show(ex.Message + " " + error);
-
+                if (akisBasladi)
+                {
+                    islemAkisi.Hata(ex);
+                }
+                MessageBox.Show(ex.Message);
             }
             finally
             {
-                //MessageBox.Show(error);
-                //   DXSplashScreen.Close();
+                IslemKontrolleriniAyarla(true);
             }
-
-
         }
 
 
@@ -5588,7 +6068,7 @@ namespace Maliyet
 
 
         }
-        private void YariMamulCikis(DataRow period, string versiyon,string trcode,string FideTip)
+        private void YariMamulCikis(DataRow period, string versiyon,string trcode,string FideTip, string grupkodu = "5")
         {
             string sutun = "";
             if (trcode == "7")
@@ -5604,7 +6084,7 @@ namespace Maliyet
                 sutun = "Çöp";
             }
 
-            DataTable yarimamulcursor = Command.ReturnDTable(Sqltext.YariMamulCikis(""+Sqltext.firmno+"", period["KOD"].ToString(), versiyon, sutun, FideTip), "vML_"+Sqltext.firmno+"_YARIMAMUL");
+            DataTable yarimamulcursor = Command.ReturnDTable(Sqltext.YariMamulCikis(""+Sqltext.firmno+"", period["KOD"].ToString(), versiyon, sutun, FideTip, grupkodu), "vML_"+Sqltext.firmno+"_YARIMAMUL");
             foreach (DataRow drEkim in yarimamulcursor.Rows)
             { 
                 decimal cikis = Convert.ToDecimal(drEkim[sutun]);
@@ -5731,127 +6211,184 @@ namespace Maliyet
         //    }
 
         //}
-        private string  HazirlikCalistir(DataRow period,string versiyon)
-            {
-       
+        private string HazirlikCalistir(DataRow period, string versiyon, string akisOnEk)
+        {
             Parametreler parametre = new Parametreler();
             DataTable dtDonembasi = Command.ReturnDTable(Sqltext.PeriodListe(" and DONEMBASI = 1"), "Period");
-            if (dtDonembasi.Rows[0]["KOD"].ToString()== period["KOD"].ToString()) //Kasım ayında artık dönembaşından kayıt alınmayacak
+            bool ilkDonem = dtDonembasi.Rows[0]["KOD"].ToString() == period["KOD"].ToString();
+
+            if (ilkDonem)
             {
+                islemAkisi.AdimBaslat(akisOnEk + "parametre");
                 if ((bool)parametre.ShowDialog())
                 {
-
+                    islemAkisi.AdimTamamla("D012 ve D013 dönem başı parametreleri alındı.");
                 }
                 else
                 {
+                    islemAkisi.Iptal("Dönem başı parametre girişi iptal edildi.");
                     return "";
                 }
             }
-
-          
-            // MessageBox.Show("Test"); 
-            StaticMethods.InsertFIX_SEEDACT_PERIODIC_Proc(period["KOD"].ToString(), period["STRTARIH1"].ToString(), period["STRTARIH2"].ToString());
-             
-            SqlCommand cmdInsert = new SqlCommand();
-            cmdInsert.CommandText = "exec spML_"+Sqltext.firmno+"_SETBRANCH";
-            Command.CommandQuery(cmdInsert);
-             
-
-
-
-
-            StaticMethods.AnacUstBaglanti(period["KOD"].ToString(), versiyon);
-
-            hesaplamaOncesiIslemlerMalzeme(period, barRadioComboboxVersiyon.EditValue.ToString());
-            //katsayitabloolustur(period); //geçiçi yarımamul methoduna taşındı
-            //Yarımamul buraya taşındı
-      
-            
-            if (dtDonembasi.Rows[0]["KOD"].ToString() == period["KOD"].ToString()) //Kasım ayında artık dönembaşından kayıt alınmayacak
+            else
             {
+                islemAkisi.AdimAtla(akisOnEk + "parametre", "Seçili dönem ilk maliyet dönemi değil.");
+            }
+
+            islemAkisi.AdimBaslat(akisOnEk + "hareket");
+            StaticMethods.InsertFIX_SEEDACT_PERIODIC_Proc(period["KOD"].ToString(), period["STRTARIH1"].ToString(), period["STRTARIH2"].ToString());
+            islemAkisi.AdimTamamla("Dönemsel Fitap hareket kayıtları hazırlandı.");
+
+            islemAkisi.AdimBaslat(akisOnEk + "isyeri");
+            SqlCommand cmdInsert = new SqlCommand();
+            cmdInsert.CommandText = "exec spML_" + Sqltext.firmno + "_SETBRANCH";
+            Command.CommandQuery(cmdInsert);
+            islemAkisi.AdimTamamla("İşyeri kodları güncellendi.");
+
+            islemAkisi.AdimBaslat(akisOnEk + "asi");
+            StaticMethods.AnacUstBaglanti(period["KOD"].ToString(), versiyon);
+            islemAkisi.AdimTamamla("Anaç ve üst ürün bağlantıları hazırlandı.");
+
+            hesaplamaOncesiIslemlerMalzeme(period, versiyon, akisOnEk);
+
+            if (ilkDonem)
+            {
+                islemAkisi.AdimBaslat(akisOnEk + "donembasi_yarimamul");
                 hesaplamaOncesiIslemlerYariMamul(period, versiyon, parametre.D012, parametre.D013);
+                islemAkisi.AdimTamamla("Yarımamul dönem başı miktar ve tutarları oluşturuldu.");
             }
             else
             {
-
+                islemAkisi.AdimAtla(akisOnEk + "donembasi_yarimamul", "Seçili dönem ilk maliyet dönemi değil.");
             }
+
+            islemAkisi.AdimBaslat(akisOnEk + "yarimamul");
             cmdInsert = new SqlCommand();
             cmdInsert.CommandText = Sqltext.OncekiDonem(period["KOD"].ToString());
-
             string eskidonem = Command.ExecuteScalarObject(cmdInsert).ToString();
-
-
-           
-            if (dtDonembasi.Rows[0]["KOD"].ToString() == period["KOD"].ToString())
+            if (ilkDonem)
             {
                 eskidonem = "";
             }
 
-            //katsayitabloolustur(period); //geçiçi yarımamul methoduna taşındı  
-            string strError= StaticMethods.geciciyarimamultabloolustur(period, versiyon, eskidonem); 
-            //string strUpdate = "UPDATE [ML_" + Sqltext.firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + period["KOD"].ToString() + "]  SET Sarf =Sarf + [Çimlenme Çöp],[Çimlenme Çöp] =0  where Sarf<0 and GRUPKODU = 5 ";
-
-            //cmdInsert = new SqlCommand();
-            //cmdInsert.CommandText = strUpdate;
-            //Command.ExecuteScalarObject(cmdInsert);
-
-            if (strError!="" && strError!="OK") 
-            {
-                MessageBox.Show(strError);
-            }
-            strError = StaticMethods.OperasyonKatsayiTablosuOlustur(period, versiyon);
-          
+            string strError = StaticMethods.geciciyarimamultabloolustur(period, versiyon, eskidonem);
             if (strError != "" && strError != "OK")
             {
+                islemAkisi.AdimUyari(strError);
                 MessageBox.Show(strError);
             }
-            MaliyetHesapOperasyonInsert(period["KOD"].ToString(), versiyon); 
-         
-           
+            else
+            {
+                islemAkisi.AdimTamamla("Yarımamul hareket ve miktar tablosu oluşturuldu.");
+            }
+
+            islemAkisi.AdimBaslat(akisOnEk + "katsayi");
+            strError = StaticMethods.OperasyonKatsayiTablosuOlustur(period, versiyon);
+            if (strError != "" && strError != "OK")
+            {
+                islemAkisi.AdimUyari(strError);
+                MessageBox.Show(strError);
+            }
+            else
+            {
+                islemAkisi.AdimTamamla("Operasyon dağıtım katsayıları oluşturuldu.");
+            }
+
+            islemAkisi.AdimBaslat(akisOnEk + "operasyon");
+            MaliyetHesapOperasyonInsert(period["KOD"].ToString(), versiyon);
+            islemAkisi.AdimTamamla("Operasyon maliyet tablosu oluşturuldu.");
+
             return "ok";
         }
 
 
         private void btn_MalzemeClick(object sender, ItemClickEventArgs e)
         {
-            
+            if (DXMessageBox.Show("Hazırlık tablolarını oluşturmak istediğinize emin misiniz?", "Yarı Mamul Miktar Tablosu", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            {
+                return;
+            }
 
-            if (DXMessageBox.Show("Hazırlık tablolarını oluşturmak istediğinize emin misiniz?", "Yarı Mamul Miktar Tablosu", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+            bool akisBasladi = false;
+            try
             {
                 DataTable dtPeriod = Command.ReturnDTable(Sqltext.PeriodListe(""), "Period");
+                DataRow period = dtPeriod.AsEnumerable().FirstOrDefault(p =>
+                    barRadioComboboxPeriod.EditValue != null &&
+                    p["LOGICALREF"].ToString() == barRadioComboboxPeriod.EditValue.ToString());
+                if (period == null)
+                {
+                    throw new InvalidOperationException("Hazırlık için bir dönem seçiniz.");
+                }
+
+                islemAkisi.Baslat("Hazırlık tabloları oluşturuluyor", HazirlikAkisAdimlariniGetir());
+                akisBasladi = true;
+                IslemAkisiSekmesiniAc();
+                IslemKontrolleriniAyarla(false);
+
+                Stopwatch sw = Stopwatch.StartNew();
                 barRadioComboboxVersiyon.EditValue = "01";
                 string versiyon = barRadioComboboxVersiyon.EditValue.ToString();
-                Stopwatch sw = new Stopwatch();
-                sw.Start();
+                string hazirlikSonucu = HazirlikCalistir(period, versiyon, "haz01_");
+                if (String.IsNullOrEmpty(hazirlikSonucu))
+                {
+                    islemAkisi.Iptal("Versiyon 01 hazırlığı kullanıcı tarafından iptal edildi.");
+                    return;
+                }
 
-                var period = dtPeriod.AsEnumerable().Where(p => Convert.ToInt32(p["LOGICALREF"]) == Convert.ToInt32(barRadioComboboxPeriod.EditValue)).FirstOrDefault();
- 
-                 HazirlikCalistir(period, versiyon);
-              //  DXMessageBox.Show("Viol katsayıları hesaplandı. " + result);
                 barRadioComboboxVersiyon.EditValue = "03";
-                 
                 versiyon = barRadioComboboxVersiyon.EditValue.ToString();
+                hazirlikSonucu = HazirlikCalistir(period, versiyon, "haz03_");
+                if (String.IsNullOrEmpty(hazirlikSonucu))
+                {
+                    islemAkisi.Iptal("Versiyon 03 hazırlığı kullanıcı tarafından iptal edildi.");
+                    return;
+                }
 
-                 
-                HazirlikCalistir(period, versiyon);
+                islemAkisi.AdimBaslat("haz_kontrol_yarimamul");
+                bool yarimamulAnaliziHazir = YarimamulAnaliziYukle(period, versiyon);
+                DataTable yarimamulAnalizi = gridYarimamulDurum.ItemsSource as DataTable;
+                int yarimamulSayisi = yarimamulAnalizi == null ? 0 : yarimamulAnalizi.Rows.Count;
+                if (yarimamulAnaliziHazir)
+                {
+                    islemAkisi.AdimTamamla(yarimamulSayisi.ToString("N0") + " kontrol kaydı bulundu.");
+                }
+                else
+                {
+                    islemAkisi.AdimUyari("Yarımamul kontrolü oluşturulamadı.");
+                }
 
-                DataTable dtYarimamulDurum = Command.ReturnDTable(Sqltext.YarimamulHataTespitRaporu(period["KOD"].ToString(), versiyon), "YarimamulHataTespit");
-                gridYarimamulDurum.ItemsSource = dtYarimamulDurum;
+                islemAkisi.AdimBaslat("haz_kontrol_unite");
+                bool dagitimsizUniteAnaliziHazir = DagitimsizUniteAnaliziYukle(period, versiyon);
+                DataTable dagitimsizUnite = gridDagitimsizUnite.ItemsSource as DataTable;
+                int dagitimsizSayisi = dagitimsizUnite == null ? 0 : dagitimsizUnite.Rows.Count;
+                if (dagitimsizUniteAnaliziHazir)
+                {
+                    islemAkisi.AdimTamamla(dagitimsizSayisi.ToString("N0") + " dağıtımsız ünite bulundu.");
+                }
+                else
+                {
+                    islemAkisi.AdimUyari("Dağıtımsız ünite kontrolü oluşturulamadı.");
+                }
 
-                DataTable dtDagitimsizUnite = Command.ReturnDTable(Sqltext.DagitimsizUniteHataTespitRaporu(period["KOD"].ToString(), versiyon), "DagitimsizUniteHataTespit");
-                gridDagitimsizUnite.ItemsSource = dtDagitimsizUnite;
                 sw.Stop();
                 string result = String.Format("Toplam Süre: {0:hh\\:mm\\:ss}", sw.Elapsed);
-                DXMessageBox.Show("Hazırlık tabloları oluşturma işlemi tamamlandı. " + result);
-                
-                //katsayitabloolustur(period);
-                //test("4", "258338", "A");
-                //return;
-                //hesaplamaOncesiIslemler(period);
-                //  katsayitabloolustur(period);
-                //geciciyarimamultabloolustur(period);
-
-            
+                islemAkisi.Tamamla("Hazırlık tabloları oluşturuldu");
+                DXMessageBox.Show("Hazırlık tabloları oluşturma işlemi tamamlandı. " + result +
+                    ". Yarımamul kontrolü: " + (yarimamulAnaliziHazir ? yarimamulSayisi.ToString("N0") : "oluşturulamadı") +
+                    ", dağıtımsız ünite: " + (dagitimsizUniteAnaliziHazir ? dagitimsizSayisi.ToString("N0") : "oluşturulamadı") + ".");
+            }
+            catch (Exception ex)
+            {
+                if (akisBasladi)
+                {
+                    islemAkisi.Hata(ex);
+                }
+                DXMessageBox.Show(ex.Message, "Hazırlık İşlemi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                IslemKontrolleriniAyarla(true);
             }
         }
 

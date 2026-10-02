@@ -95,6 +95,25 @@
                 </dxr:RibbonPage>
             </dxr:RibbonPageCategory>
         </dxr:RibbonControl>
+        <Border DockPanel.Dock="Top" Background="#FFF7F8FA" BorderBrush="#FFD6D9DE" BorderThickness="0,0,0,1" Padding="10,7">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Row="0" Grid.Column="0">
+                    <TextBlock x:Name="txtAtamaIslemBaslik" Text="Atama İşlem Akışı" FontWeight="SemiBold" />
+                    <TextBlock x:Name="txtAtamaIslemAdim" Text="Hazır" Margin="0,2,0,0" />
+                    <TextBlock x:Name="txtAtamaIslemAciklama" Text="Atama başladığında yapılan işlem burada görünecek." Foreground="#FF5F6368" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="txtAtamaIslemSayac" Text="0 / 0" VerticalAlignment="Center" FontWeight="SemiBold" Margin="16,0,0,0" />
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" x:Name="progressAtamaIslem" Height="6" Minimum="0" Maximum="100" Value="0" Margin="0,7,0,0" />
+            </Grid>
+        </Border>
         <dxdo:DockLayoutManager Grid.Row="1" x:Name="DockManager">
       
                 
@@ -201,6 +220,24 @@
 
                             </dxpg:PivotGridControl.Fields>
                         </dxpg:PivotGridControl>
+                    </dxdo:LayoutPanel>
+                    <dxdo:LayoutPanel Name="pnlAtamaIslemAkisi" Caption="İşlem Akışı" ShowPinButton="False" ShowCloseButton="False">
+                        <dxg:GridControl x:Name="gridAtamaIslemAkisi" ShowBorder="False">
+                            <dxg:GridControl.Columns>
+                                <dxg:GridColumn FieldName="Sıra" Width="55"></dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Durum" Width="95"></dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Adım" Width="240"></dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Açıklama" Width="420"></dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Sonuç" Width="280"></dxg:GridColumn>
+                                <dxg:GridColumn FieldName="Süre" Width="80"></dxg:GridColumn>
+                            </dxg:GridControl.Columns>
+                            <dxg:GridControl.TotalSummary>
+                                <dxg:GridSummaryItem SummaryType="Count" Alignment="Right" />
+                            </dxg:GridControl.TotalSummary>
+                            <dxg:GridControl.View>
+                                <dxg:TableView x:Name="tableViewAtamaIslemAkisi" AllowEditing="False" ShowGroupPanel="False" ShowAutoFilterRow="True" ShowFixedTotalSummary="True" AllowPerPixelScrolling="True" />
+                            </dxg:GridControl.View>
+                        </dxg:GridControl>
                     </dxdo:LayoutPanel>
                 </dxdo:TabbedGroup>
             </dxdo:LayoutGroup>

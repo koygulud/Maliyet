@@ -250,6 +250,7 @@
     <Compile Include="Islemler\MaliyetSihirbaz.xaml.cs">
       <DependentUpon>MaliyetSihirbaz.xaml</DependentUpon>
     </Compile>
+    <Compile Include="IslemAkisYonetici.cs" />
     <Compile Include="Logging.cs" />
     <Compile Include="Raporlar\GunlukKontrolRaporu.xaml.cs">
       <DependentUpon>GunlukKontrolRaporu.xaml</DependentUpon>
