@@ -968,14 +968,18 @@ namespace Maliyet
             "  FROM [dbo].AYSONU_" + period+ "  SAYIM WHERE SERA NOT LIKE '%AŞI YAT%' AND SERA NOT LIKE '%ÇİMLEN%' \r\n" +
             "   \r\n" +
             " \r\n" +
+            // Asi yatagi satirlarinda Excel "Masa" kolonu ODA adini tasir (ADANA ASI, MANOLYA...).
+            // MASAREF ise MASA (GRAFTTABLE) numarasi olmali; eskiden oda numarasi yaziliyordu ve
+            // ADANA ASI odasi (3) Merkez/MANOLYA masa 3 ile karisiyordu. Odanin ilk masasi alinir;
+            // bosluk/aksan farki ("IŞIKLI ODA" / "ISIKLIODA") eslesmeyi bozmasin diye normalize edilir.
             "  INSERT INTO FITAP_H.DBO.FT_" + Sqltext.firmno + "_ENUM \r\n" +
             "  ( \r\n" +
             "  NR, PLANNO, HVIOLQUANTITY,TYPE,   MASAREF,  \r\n" +
             "      AVGQUANTITY, [VIOL], TOTAL,  DEFINITION,  INSERTDATE,  INSERTTIME, ENUMNO,   USERREF,  TRANSFERRED, DELETED,  ORFLINEREF,  ACTLINE,  LOTNO, SAHMAT, GRAFTROOM, COUNTED,  LINENO_,  CIMLENMEODAREF,  TRCODE,  ACTIVE,   BRANCH , PALETREF  \r\n" +
             "   \r\n" +
             "  ) \r\n" +
-            "  SELECT  @ENUMNR AS NR,[Ekim No] AS PLANNO,0 AS HVIOLQUANTITY,2 AS TYPE,(SELECT ASI.LOGICALREF FROM FITAP_H.DBO.FT_" + Sqltext.firmno + "_GRAFTROOM ASI WHERE ASI.NAME = MASA )  AS MASAREF,  \r\n" +
-            "  0 AS AVGQUANTITY,Viol As [VIOL],Sayım as TOTAL,'Excelde aktarım' as DEFINITION,getdate() as INSERTDATE,GETDATE() AS INSERTTIME,@ENUMNR AS ENUMNO, 1 AS USERREF,0 AS TRANSFERRED,0 AS DELETED,NULL AS ORFLINEREF,1 AS ACTLINE,NULL AS LOTNO,NULL AS SAHMAT,NULL AS GRAFTROOM,0 AS COUNTED,NULL AS LINENO_,null AS CIMLENMEODAREF,11 TRCODE,1 AS ACTIVE,(SELECT ASI.BRANCH FROM FITAP_H.DBO.FT_" + Sqltext.firmno + "_GRAFTROOM ASI WHERE ASI.NAME = MASA )  AS BRANCH ,0 AS PALETREF  \r\n" +
+            "  SELECT  @ENUMNR AS NR,[Ekim No] AS PLANNO,0 AS HVIOLQUANTITY,2 AS TYPE,(SELECT MIN(GT.LOGICALREF) FROM FITAP_H.DBO.FT_" + Sqltext.firmno + "_GRAFTTABLE GT INNER JOIN FITAP_H.DBO.FT_" + Sqltext.firmno + "_GRAFTROOM ASI ON ASI.LOGICALREF = GT.GRAFTROOMREF WHERE CAST(REPLACE(ASI.NAME,' ','') AS NVARCHAR(200)) COLLATE Latin1_General_CI_AI = CAST(REPLACE(SAYIM.MASA,' ','') AS NVARCHAR(200)) COLLATE Latin1_General_CI_AI)  AS MASAREF,  \r\n" +
+            "  0 AS AVGQUANTITY,Viol As [VIOL],Sayım as TOTAL,'Excelde aktarım' as DEFINITION,getdate() as INSERTDATE,GETDATE() AS INSERTTIME,@ENUMNR AS ENUMNO, 1 AS USERREF,0 AS TRANSFERRED,0 AS DELETED,NULL AS ORFLINEREF,1 AS ACTLINE,NULL AS LOTNO,NULL AS SAHMAT,NULL AS GRAFTROOM,0 AS COUNTED,NULL AS LINENO_,null AS CIMLENMEODAREF,11 TRCODE,1 AS ACTIVE,(SELECT TOP 1 GT.BRANCH FROM FITAP_H.DBO.FT_" + Sqltext.firmno + "_GRAFTTABLE GT INNER JOIN FITAP_H.DBO.FT_" + Sqltext.firmno + "_GRAFTROOM ASI ON ASI.LOGICALREF = GT.GRAFTROOMREF WHERE CAST(REPLACE(ASI.NAME,' ','') AS NVARCHAR(200)) COLLATE Latin1_General_CI_AI = CAST(REPLACE(SAYIM.MASA,' ','') AS NVARCHAR(200)) COLLATE Latin1_General_CI_AI ORDER BY GT.LOGICALREF)  AS BRANCH ,0 AS PALETREF  \r\n" +
             "  FROM [dbo].AYSONU_" + period+ "  SAYIM WHERE SERA  LIKE '%AŞI YAT%'   \r\n" +
             "   \r\n" +
             " \r\n" +
