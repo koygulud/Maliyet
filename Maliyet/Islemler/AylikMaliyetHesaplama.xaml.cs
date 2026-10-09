@@ -27,6 +27,9 @@ namespace Maliyet
         DataTable dtUniteTutar;
         DataTable dtUniteMiktar;
         IslemAkisYonetici islemAkisi;
+        int araSafhaSayimYazilan = 0;      // D1: yarimamulhesapla icinde 12 sarfindan once yazilan safha 2/4 sayim farki
+        int araSafhaSayimAtlanan = 0;      // D1: girisi 0/negatif oldugu icin yazilamayan (kalan tutar 590 ile kapanir)
+        bool yarimamulHesapHatasi = false; // yarimamulhesapla dongusunde yakalanan hata (eskiden yalniz MessageBox)
         public AylikMaliyetHesaplama()
         {
             InitializeComponent();
@@ -97,8 +100,8 @@ namespace Maliyet
                 new IslemAkisAdimi("maliyet_a_cimlenme", "Aşılı fide çimlenme kaybı", "Aşılı ürünlerdeki çimlenme kaybı maliyetli çıkış olarak hesaplanır."),
                 new IslemAkisAdimi("maliyet_a_cop", "Aşılı fide çöp maliyeti", "Aşılı fide çöp hareketlerine oluşan maliyet aktarılır."),
                 new IslemAkisAdimi("maliyet_a_satis", "Aşılı fide satış maliyeti", "Satılan aşılı fide miktarlarına ilgili ekim maliyeti aktarılır."),
-                new IslemAkisAdimi("maliyet_arasafha_sayim", "Ara safha sayım farkları", "Çimlendirme ve aşı yataklarındaki sayım farkları maliyetli çıkış olarak işlenir."),
-                new IslemAkisAdimi("maliyet_donemsonu", "Dönem sonu maliyeti", "Kalan miktarlar ve kategori tutarları dönem sonu stok maliyetine dönüştürülür."),
+                new IslemAkisAdimi("maliyet_arasafha_sayim", "Ara safha sayım farkları", "Çimlendirme (2) ve aşı yatağı (4) sayım farkları yarımamul döngüsünde girişlerden sonra, 12 sarfından önce işlenir; bu adım özet verir."),
+                new IslemAkisAdimi("maliyet_donemsonu", "Dönem sonu maliyeti", "Kalan miktarlar ve kategori tutarları dönem sonu stok maliyetine dönüştürülür; stoku 0 olan yarımamulde kalan tutar sayım düzeltmesi (590) ile kapatılır."),
                 new IslemAkisAdimi("maliyet_sonuc", "Maliyet sonuç kontrolü", "Kategori toplamı, SMM/tohum tekrar riski ve miktarsız maliyet kayıtları analiz edilir.")
             };
         }
@@ -981,6 +984,20 @@ namespace Maliyet
             cmdInsert.CommandTimeout = 0;
             Command.CommandQuery(cmdInsert);
 
+            // D2 (2026-10): Sayim duzeltmesi (TRCODE 590). DS stogu 0 olan yari mamul anahtarinda kalan tutari
+            // kapatir; DONEMSONU ve CIMLENMETUTARDAGITIM'den SONRA calismali.
+            string sayimDuzeltmeProc = "ML_" + Sqltext.firmno + "_" + versiyon + "_SAYIMDUZELTME_" + period["KOD"].ToString();
+            cmd = new SqlCommand();
+            cmd.CommandText = "IF OBJECT_ID('" + sayimDuzeltmeProc + "', 'P') IS NOT NULL DROP PROCEDURE [" + sayimDuzeltmeProc + "]";
+            Command.CommandQuery(cmd);
+            cmd = new SqlCommand();
+            cmd.CommandText = Sqltext.SayimDuzeltmeProsedurOlustur(period["KOD"].ToString(), versiyon);
+            Command.CommandQuery(cmd);
+            cmdInsert = new SqlCommand();
+            cmdInsert.CommandText = "EXEC [" + sayimDuzeltmeProc + "]";
+            cmdInsert.CommandTimeout = 0;
+            Command.CommandQuery(cmdInsert);
+
             //cmdInsert = new SqlCommand();
             //cmdInsert.CommandText = "EXEC [ML_" + Sqltext.firmno + "_" + versiyon + "_KUTUTUTARDAGITIM_" + period["KOD"].ToString() + "]";
             //cmdInsert.CommandTimeout = 0;
@@ -1639,7 +1656,7 @@ namespace Maliyet
 
         //}
         //ekımhane sarf
-        private void yarimamulsarfislemi(DataRow period, string versiyon, string ekimno, string actline, int itemref, string grupkodu, decimal ekimmiktar, string fistipi, int branch)
+        private bool yarimamulsarfislemi(DataRow period, string versiyon, string ekimno, string actline, int itemref, string grupkodu, decimal ekimmiktar, string fistipi, int branch)
         {
             //fistipi üretime sarf ise 12. Eğer satış ise 7 olacak. 14 ise envanter çıkış
             Dictionary<int, int> refdictionary = new Dictionary<int, int>();
@@ -1662,7 +1679,7 @@ namespace Maliyet
             decimal uretimmiktar = Convert.ToDecimal(dtGirisler.Rows[0]["MIKTAR"]); //dtGirisler.AsEnumerable().Where(p => p["TRCODE"].ToString() == "13" || p["TRCODE"].ToString() == "11" || p["TRCODE"].ToString() == "0" || p["TRCODE"].ToString() == "16").Sum(c => Convert.ToDecimal(c["MIKTAR"]));
             if (uretimmiktar <= 0)
             {
-                return;
+                return false; // giris yok/negatif: hicbir hareket yazilmadi
             }
 
             //if (fistipi == "12")
@@ -1709,6 +1726,7 @@ namespace Maliyet
             //}
 
             int maliyethesaprefsarf = MaliyetHesapInsertHizli2(period["KOD"].ToString(), versiyon, detayfistipi, iocode.ToString(), katsayi, ekimno, actline, grupkodu, branch.ToString());
+            return true; // D1: hareket yazildi
             //listmaliyethesapref.Add(maliyethesaprefsarf);
             // sonuc = Math.Round(sonuc, 4);
             //if (detayfistipi=="511")
@@ -3606,6 +3624,7 @@ namespace Maliyet
                         }
                         catch (Exception ex)
                         {
+                            yarimamulHesapHatasi = true;
                             MessageBox.Show(ex.Message + mesaj);
                         }
 
@@ -3925,7 +3944,7 @@ namespace Maliyet
 
                                 //}
 
-                                //Dışarı taşındı 09.10.2018 Bilal
+                                //Dışarı taşındı 09.10.2018 Bilal  (safha 2/4 icin D1 ile asagida yeniden etkin)
                                 //if (CimlenmeCop != 0)
                                 //{
                                 //    yarimamulsarfislemi(period, versiyon, drEkim["Ekim No"].ToString(), drEkim["ACTLINE"].ToString(), fideref, drEkim["GRUPKODU"].ToString(), CimlenmeCop, "11", branch);
@@ -3934,6 +3953,22 @@ namespace Maliyet
                                 //{
                                 //    yarimamulsarfislemi(period, versiyon, drEkim["Ekim No"].ToString(), drEkim["ACTLINE"].ToString(), fideref, drEkim["GRUPKODU"].ToString(), Cop, "14", branch);
                                 //}
+
+                                // D1 (2026-10): ara safha sayim farki (2 cimlendirme, 4 asi yatagi).
+                                // Bu anahtarin girisleri (0/500 devir, yukaridaki 13/513 ve -1 operasyon) yazildi; 12 sarfindan
+                                // ONCE cagrilir ki arti fark (TRCODE 11, MIKTAR>0) 12 sarfinin paydasina girsin ve sarf katsayisi
+                                // sismesin. Eksi farkta (fire) tutar siradan bagimsizdir. Safha 5 burada islenmez.
+                                // MaliyetCalistir'da YariMamulCikis("11", .., "2"/"4") ARTIK CAGRILMAZ (cift yazim olur).
+                                string araSafhaGrup = drgrup["GRUPKODU"].ToString();
+                                if ((araSafhaGrup == "2" || araSafhaGrup == "4") && CimlenmeCop != 0)
+                                {
+                                    errorno = "70";
+                                    if (yarimamulsarfislemi(period, versiyon, drEkim["Ekim No"].ToString(), drEkim["ACTLINE"].ToString(), fideref, araSafhaGrup, CimlenmeCop, "11", branch))
+                                        araSafhaSayimYazilan++;
+                                    else
+                                        araSafhaSayimAtlanan++;
+                                    errorno = "80";
+                                }
                                 //Sarf
 
 
@@ -3981,6 +4016,7 @@ namespace Maliyet
                     }
                     catch (Exception ex)
                     {
+                        yarimamulHesapHatasi = true;
                         MessageBox.Show(ex.Message + " ITEMREF:" + strekimno + " error:" + errorno);
                         return;
                     }
@@ -5824,9 +5860,16 @@ namespace Maliyet
 
             islemAkisi.AdimTamamla("Maliyet öncesi kontroller tamamlandı.");
             Stopwatch sw = Stopwatch.StartNew();
+            araSafhaSayimYazilan = 0;
+            araSafhaSayimAtlanan = 0;
+            yarimamulHesapHatasi = false;
 
             islemAkisi.AdimBaslat("maliyet_f_hesap");
             yarimamulhesapla(period, versiyon, "F", "");
+            // D1/D2: dongu hatayla kesilirse kalan ekimler islenmemis olur; donem sonu ve sayim duzeltmesi (590)
+            // yarim veriyle calismasin (590 islenmemis ekimlerin tutarini sessizce kapatirdi).
+            if (yarimamulHesapHatasi)
+                throw new InvalidOperationException("Düz fide yarımamul hesabı hata ile kesildi; kalan ekimler işlenmedi. Dönem sonu ve sayım düzeltmesi (590) çalıştırılmadı. Hatayı giderip maliyeti tekrar çalıştırın.");
             islemAkisi.AdimTamamla("Düz fide üretim maliyetleri dağıtıldı.");
 
             islemAkisi.AdimBaslat("maliyet_f_transfer");
@@ -5855,6 +5898,8 @@ namespace Maliyet
 
             islemAkisi.AdimBaslat("maliyet_a_hesap");
             yarimamulhesapla(period, versiyon, "A", "");
+            if (yarimamulHesapHatasi)
+                throw new InvalidOperationException("Aşılı fide yarımamul hesabı hata ile kesildi; kalan ekimler işlenmedi. Dönem sonu ve sayım düzeltmesi (590) çalıştırılmadı. Hatayı giderip maliyeti tekrar çalıştırın.");
             islemAkisi.AdimTamamla("Aşılı fide üretim maliyetleri dağıtıldı.");
 
             islemAkisi.AdimBaslat("maliyet_a_transfer");
@@ -5873,19 +5918,51 @@ namespace Maliyet
             YariMamulCikis(period, versiyon, "7", "A");
             islemAkisi.AdimTamamla("Aşılı fide satış maliyetleri oluşturuldu.");
 
-            // Sayim esitlemesi safha 2 (cimlendirme) ve safha 4 (asi yataklari) icin de
-            // fark yazdigindan, o cikislar da maliyetlendirilmeli. Aksi halde miktar
-            // hareket eder, tutar hareket etmez ve yeni bir dengesizlik olusur.
+            // D1: ara safha (2/4) sayim farklari yarimamulhesapla icinde, her anahtarin girislerinden sonra ve
+            // 12 sarfindan once yaziliyor (maliyet_f_hesap / maliyet_a_hesap). Burada YariMamulCikis("11", .., "2"/"4")
+            // TEKRAR CAGRILMAZ; aksi halde 11/511 iki kez yazilir. Bu adim yalniz ozet verir.
             islemAkisi.AdimBaslat("maliyet_arasafha_sayim");
-            YariMamulCikis(period, versiyon, "11", "F", "2");
-            YariMamulCikis(period, versiyon, "11", "A", "2");
-            YariMamulCikis(period, versiyon, "11", "F", "4");
-            YariMamulCikis(period, versiyon, "11", "A", "4");
-            islemAkisi.AdimTamamla("Çimlendirme ve aşı yatağı sayım farkları maliyetlendirildi.");
+            string araSafhaMesaj = araSafhaSayimYazilan.ToString("N0") + " ara safha sayım farkı 12 sarfından önce maliyetlendirildi; " +
+                araSafhaSayimAtlanan.ToString("N0") + " anahtar girişi sıfır/negatif olduğu için atlandı (kalan tutar sayım düzeltmesine düşer).";
+            islemAkisi.AdimTamamla(araSafhaMesaj);
 
             islemAkisi.AdimBaslat("maliyet_donemsonu");
             DonemSonuInsert(period, versiyon);
-            islemAkisi.AdimTamamla("Dönem sonu miktar ve kategori tutarları hesaplandı.");
+            // D2: sayim duzeltmesi (590) proseduru olustu mu ve ne yazdi? CommandQuery hatayi yuttugu icin burada kontrol edilir.
+            string sdTablo = "[ML_" + Sqltext.firmno + "_" + versiyon + "_MALIYETHESAP_" + period["KOD"].ToString() + "]";
+            object sdProc = Command.ExecuteScalar("SELECT OBJECT_ID('ML_" + Sqltext.firmno + "_" + versiyon + "_SAYIMDUZELTME_" + period["KOD"].ToString() + "', 'P')");
+            object sdSayi = Command.ExecuteScalar("SELECT COUNT(*) FROM " + sdTablo + " WHERE TRCODE = 590");
+            object sdTutar = Command.ExecuteScalar("SELECT ISNULL(SUM(TUTAR),0) FROM " + sdTablo + " WHERE TRCODE = 590");
+            object sdSmm = Command.ExecuteScalar("SELECT ISNULL(SUM(TUTAR),0) FROM " + sdTablo + " WHERE TRCODE = 590 AND KAYNAKEKIMNO = -4");
+            object sdBrut = Command.ExecuteScalar("SELECT ISNULL(SUM(ABS(TUTAR)),0) FROM " + sdTablo + " WHERE TRCODE = 590");
+            object sdKritik = Command.ExecuteScalar("SELECT COUNT(*) FROM " + sdTablo + " WHERE TRCODE = 590 AND ABS(TUTAR) > 100000");
+            // 590 sonrasi hala farki kalan ekim anahtari (KATEGORI: 15/515 disi hareket - 15/515) - normalde 0 olmali.
+            // CommandQuery/ExecuteScalar hatayi yuttugu icin sonucu dogrudan olcuyoruz.
+            string sdKatTablo = "[ML_" + Sqltext.firmno + "_" + versiyon + "_MALIYETHESAP_KATEGORI_" + period["KOD"].ToString() + "]";
+            object sdKalan = Command.ExecuteScalar(
+                "SELECT COUNT(*) FROM (SELECT M.EKIMNO, M.ACTLINE, M.SAFHA, M.BRANCH FROM " + sdTablo + " M INNER JOIN " + sdKatTablo + " K ON K.MALIYETHESAPREF = M.LOGICAREF " +
+                "WHERE ISNULL(M.EKIMNO,0) > 0 AND M.SAFHA IN ('1','2','3','4','5') GROUP BY M.EKIMNO, M.ACTLINE, M.SAFHA, M.BRANCH " +
+                "HAVING ABS(SUM(CASE WHEN M.TRCODE IN (15,515) THEN -ISNULL(K.TUTAR,0) ELSE ISNULL(K.TUTAR,0) END)) > 1) X");
+            int sdKalanSayi = (sdKalan == null || sdKalan == DBNull.Value) ? -1 : Convert.ToInt32(sdKalan);
+            string sdMesaj = "Sayım düzeltmesi (590): " +
+                (sdSayi == null || sdSayi == DBNull.Value ? 0 : Convert.ToInt32(sdSayi)).ToString("N0") + " kayıt (" +
+                (sdKritik == null || sdKritik == DBNull.Value ? 0 : Convert.ToInt32(sdKritik)).ToString("N0") + " tanesi 100.000 TL üstü), net " +
+                (sdTutar == null || sdTutar == DBNull.Value ? 0m : Convert.ToDecimal(sdTutar)).ToString("N2") + " TL, brüt " +
+                (sdBrut == null || sdBrut == DBNull.Value ? 0m : Convert.ToDecimal(sdBrut)).ToString("N2") + " TL (satışlı ekim/SMM kalıntısı: " +
+                (sdSmm == null || sdSmm == DBNull.Value ? 0m : Convert.ToDecimal(sdSmm)).ToString("N2") + " TL). " +
+                (sdKalanSayi < 0 ? "Kalan fark ölçülemedi." : "590 sonrası farkı kalan ekim anahtarı: " + sdKalanSayi.ToString("N0") + ".");
+            if (sdProc == null || sdProc == DBNull.Value)
+            {
+                islemAkisi.AdimUyari("Dönem sonu hesaplandı ancak sayım düzeltmesi prosedürü oluşmadı; 590 yazılmadı.");
+            }
+            else if (sdKalanSayi != 0)
+            {
+                islemAkisi.AdimUyari("Dönem sonu hesaplandı ancak tutar dengesi kapanmadı (sayım düzeltmesi çalışmamış ya da yarımamul satırı olmayan/DS'i olan ekimde fark var). " + sdMesaj);
+            }
+            else
+            {
+                islemAkisi.AdimTamamla("Dönem sonu miktar ve kategori tutarları hesaplandı. " + sdMesaj);
+            }
 
             sw.Stop();
 
@@ -5987,9 +6064,9 @@ namespace Maliyet
             string query = "";
             query = "DELETE FROM[ML_"+Sqltext.firmno+"_" + versiyon + "_MALIYETHESAP_KATEGORI_" + period["KOD"].ToString() + "]  where MALIYETHESAPREF IN   \r\n" +
             "(  \r\n" +
-            "SELECT LOGICAREF FROM[ML_"+Sqltext.firmno+"_" + versiyon + "_MALIYETHESAP_" + period["KOD"].ToString() + "]  where TRCODE IN(15, 515)  \r\n" +
+            "SELECT LOGICAREF FROM[ML_"+Sqltext.firmno+"_" + versiyon + "_MALIYETHESAP_" + period["KOD"].ToString() + "]  where TRCODE IN(15, 515, 590)  \r\n" +
             ")  \r\n" +
-            "DELETE FROM[ML_"+Sqltext.firmno+"_" + versiyon + "_MALIYETHESAP_" + period["KOD"].ToString() + "]  where TRCODE IN(15, 515)  \r\n";
+            "DELETE FROM[ML_"+Sqltext.firmno+"_" + versiyon + "_MALIYETHESAP_" + period["KOD"].ToString() + "]  where TRCODE IN(15, 515, 590)  \r\n";
 
             Command.ExecuteScalar(query);
             query = "DELETE FROM[ML_"+Sqltext.firmno+"_" + versiyon + "_MALIYETHESAP_KATEGORI_" + period["KOD"].ToString() + "]  where MALIYETHESAPREF IN   \r\n" +

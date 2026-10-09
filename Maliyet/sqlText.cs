@@ -3156,7 +3156,9 @@ namespace Maliyet
             "SELECT * INTO  [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_ERROR_" + DONEM + "] FROM [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] WHERE  Stok = 0 and [Üretim] =0  AND  TRANSFER=0 \r\n" +
 
             "UPDATE  [ML_"+firmno+"_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] SET Satış = 0,[Çimlenme Çöp]=0,[Çöp]=0 WHERE  Stok = 0 and [Üretim] =0  AND  TRANSFER=0 \r\n" +
-            "UPDATE  [ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] SET Satış = -1,[Çimlenme Çöp] = [Çimlenme Çöp] +1  WHERE  ([Çöp]<>0 or  [Çimlenme Çöp]<>0) and (Satış =0 and DsStok=0) \r\n" +
+            // D3 (2026-10): Satis=-1 yamasi yalniz safha 5. TRCODE 7/507 yalniz safha 5 icin uretilir;
+            // safha 2/4'te yama 11 cikisina +1 ekleyip 15'siz miktar ve 1 adet maliyeti kadar askida tutar birakiyordu.
+            "UPDATE  [ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] SET Satış = -1,[Çimlenme Çöp] = [Çimlenme Çöp] +1  WHERE  GRUPKODU = 5 AND ([Çöp]<>0 or  [Çimlenme Çöp]<>0) and (Satış =0 and DsStok=0) \r\n" +
 
             "UPDATE YARIMAMUL_MIKTAR set Sarf = Sarf + [Çimlenme Çöp],[Çimlenme Çöp]=0 FROM[ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + DONEM + "] YARIMAMUL_MIKTAR WHERE Sarf<0 AND GRUPKODU = 5 \r\n" +
 
@@ -4641,6 +4643,63 @@ namespace Maliyet
             "DEALLOCATE CURSOR_CIMLENME; \r\n";
             return sql;
         }
+
+        // D2 (2026-10): SAYIM DUZELTMESI. Donem sonu stogu (YARIMAMUL DsStok toplami) 0 olan yari mamul
+        // anahtarinda kalan tutar DONEMSONU'da 515'e yazilmadigi icin sessizce dusuyordu (or. sayimla sifirlanan
+        // negatif devirler). Bu prosedur o kalani TRCODE 590 (IOCODE 4, MIKTAR 0) satiri ve kategori bazinda
+        // karsi KATEGORI satirlariyla kapatir: devretmez (DEVREDEN yalniz 15/515), SMM'ye girmez, raporda gorunur.
+        // KAYNAKEKIMNO: -2 = DS stok 0; -4 = DS stok 0 ve anahtarda satis (7/507) var (SMM kalintisi).
+        // YARIMAMUL satiri olmayan anahtarlar kapsam disi (zincir kopuklugu olabilir, gizlenmemeli).
+        // DonemSonuInsert'te DONEMSONUHESAPLAMA ve CIMLENMETUTARDAGITIM'den SONRA calisir.
+        public static string SayimDuzeltmeProsedurOlustur(string period, string versiyon)
+        {
+            string mh = "[ML_" + firmno + "_" + versiyon + "_MALIYETHESAP_" + period + "]";
+            string kat = "[ML_" + firmno + "_" + versiyon + "_MALIYETHESAP_KATEGORI_" + period + "]";
+            string ym = "[ML_" + firmno + "_" + versiyon + "_YARIMAMUL_MIKTAR_" + period + "]";
+            string sql =
+            "CREATE PROCEDURE [dbo].[ML_" + firmno + "_" + versiyon + "_SAYIMDUZELTME_" + period + "] \r\n" +
+            "AS \r\n" +
+            "SET NOCOUNT ON \r\n" +
+            "SET XACT_ABORT ON \r\n" +
+            "-- D2 SAYIM DUZELTMESI TRCODE 590 (DsStok=0 yari mamul anahtarinda kalan tutar) \r\n" +
+            "-- KAYNAKEKIMNO: -2 = DS stok 0; -4 = DS stok 0 ve anahtarda satis (7/507) var (SMM kalintisi) \r\n" +
+            "IF OBJECT_ID('tempdb..#SD_YM') IS NOT NULL DROP TABLE #SD_YM \r\n" +
+            "SELECT [Ekim No] AS EKIMNO, ACTLINE, CAST(GRUPKODU AS NVARCHAR(50)) COLLATE DATABASE_DEFAULT AS SAFHA, CAST(BRANCH AS INT) AS BRANCH, \r\n" +
+            "SUM(ISNULL(DSSTOK,0)) AS DSSTOK, \r\n" +
+            "CASE WHEN COUNT(DISTINCT [Ünite Kodu]) = 1 THEN LEFT(MIN([Ünite Kodu]),50) ELSE NULL END AS UNITEKODU \r\n" +
+            "INTO #SD_YM FROM " + ym + " \r\n" +
+            "WHERE [Ekim No] > 0 AND ACTLINE IS NOT NULL AND GRUPKODU IS NOT NULL AND BRANCH IS NOT NULL \r\n" +
+            "GROUP BY [Ekim No], ACTLINE, GRUPKODU, CAST(BRANCH AS INT) \r\n" +
+            "IF OBJECT_ID('tempdb..#SD_KAT') IS NOT NULL DROP TABLE #SD_KAT \r\n" +
+            "SELECT M.EKIMNO, M.ACTLINE, M.SAFHA, M.BRANCH, K.KATEGORI, \r\n" +
+            "SUM(CASE WHEN M.TRCODE IN (15,515) THEN -ISNULL(K.TUTAR,0) ELSE ISNULL(K.TUTAR,0) END) AS KALAN \r\n" +
+            "INTO #SD_KAT \r\n" +
+            "FROM " + mh + " M INNER JOIN " + kat + " K ON K.MALIYETHESAPREF = M.LOGICAREF \r\n" +
+            "WHERE ISNULL(M.EKIMNO,0) > 0 AND M.ACTLINE IS NOT NULL AND M.SAFHA IN ('1','2','3','4','5') AND M.TRCODE <> 590 \r\n" +
+            "GROUP BY M.EKIMNO, M.ACTLINE, M.SAFHA, M.BRANCH, K.KATEGORI \r\n" +
+            "HAVING ROUND(SUM(CASE WHEN M.TRCODE IN (15,515) THEN -ISNULL(K.TUTAR,0) ELSE ISNULL(K.TUTAR,0) END),4) <> 0 \r\n" +
+            "-- yalniz YARIMAMUL satiri olan ve DsStok toplami 0 olan anahtarlar kalir \r\n" +
+            "DELETE FROM #SD_KAT WHERE NOT EXISTS (SELECT 1 FROM #SD_YM Y WHERE Y.EKIMNO = #SD_KAT.EKIMNO AND Y.ACTLINE = #SD_KAT.ACTLINE AND Y.SAFHA = #SD_KAT.SAFHA AND Y.BRANCH = #SD_KAT.BRANCH AND ABS(Y.DSSTOK) < 0.0001) \r\n" +
+            "IF OBJECT_ID('tempdb..#SD_KEY') IS NOT NULL DROP TABLE #SD_KEY \r\n" +
+            "SELECT KT.EKIMNO, KT.ACTLINE, KT.SAFHA, KT.BRANCH, SUM(KT.KALAN) AS KALAN, MAX(Y.UNITEKODU) AS UNITEKODU, -2 AS ISARET \r\n" +
+            "INTO #SD_KEY \r\n" +
+            "FROM #SD_KAT KT INNER JOIN #SD_YM Y ON Y.EKIMNO = KT.EKIMNO AND Y.ACTLINE = KT.ACTLINE AND Y.SAFHA = KT.SAFHA AND Y.BRANCH = KT.BRANCH \r\n" +
+            "GROUP BY KT.EKIMNO, KT.ACTLINE, KT.SAFHA, KT.BRANCH \r\n" +
+            "UPDATE SK SET ISARET = -4 FROM #SD_KEY SK WHERE EXISTS (SELECT 1 FROM " + mh + " S WHERE S.TRCODE IN (7,507) AND S.EKIMNO = SK.EKIMNO AND S.ACTLINE = SK.ACTLINE AND S.SAFHA = SK.SAFHA AND S.BRANCH = SK.BRANCH) \r\n" +
+            "DECLARE @SD_YENI TABLE (LOGICAREF INT, EKIMNO INT, ACTLINE INT, SAFHA NVARCHAR(50), BRANCH INT) \r\n" +
+            "BEGIN TRAN \r\n" +
+            "DELETE FROM " + kat + " WHERE MALIYETHESAPREF IN (SELECT LOGICAREF FROM " + mh + " WHERE TRCODE = 590) \r\n" +
+            "DELETE FROM " + mh + " WHERE TRCODE = 590 \r\n" +
+            "INSERT INTO " + mh + " (SOURCEREF, TRCODE, IOCODE, ITEMREF, MIKTAR, LOTREF, TUTAR, EKIMNO, ACTLINE, SAFHA, UNITEKODU, KAYNAKEKIMNO, BRANCH) \r\n" +
+            "OUTPUT inserted.LOGICAREF, inserted.EKIMNO, inserted.ACTLINE, inserted.SAFHA, inserted.BRANCH INTO @SD_YENI \r\n" +
+            "SELECT NULL, 590, 4, SK.EKIMNO, 0, 0, -SK.KALAN, SK.EKIMNO, SK.ACTLINE, SK.SAFHA, SK.UNITEKODU, SK.ISARET, SK.BRANCH FROM #SD_KEY SK \r\n" +
+            "INSERT INTO " + kat + " (MALIYETHESAPREF, KATEGORI, TUTAR) \r\n" +
+            "SELECT N.LOGICAREF, KT.KATEGORI, -KT.KALAN FROM #SD_KAT KT \r\n" +
+            "INNER JOIN @SD_YENI N ON N.EKIMNO = KT.EKIMNO AND N.ACTLINE = KT.ACTLINE AND N.SAFHA = KT.SAFHA AND N.BRANCH = KT.BRANCH \r\n" +
+            "COMMIT TRAN \r\n";
+            return sql;
+        }
+
             public static string DonemsonuProsedurOlustur(string period,string versiyon)
         {
              string str = "";
@@ -4677,9 +4736,9 @@ namespace Maliyet
 
             "DELETE FROM[ML_005_"+versiyon+"_MALIYETHESAP_KATEGORI_"+period+"]  where MALIYETHESAPREF IN \r\n" +
             "( \r\n" +
-            "SELECT LOGICAREF FROM[ML_005_"+versiyon+"_MALIYETHESAP_"+period+"]  where TRCODE IN(15, 515) \r\n" +
+            "SELECT LOGICAREF FROM[ML_005_"+versiyon+"_MALIYETHESAP_"+period+"]  where TRCODE IN(15, 515, 590) \r\n" +
             ") \r\n" +
-            "DELETE FROM[ML_005_"+versiyon+"_MALIYETHESAP_"+period+"]  where TRCODE IN(15, 515) \r\n" +
+            "DELETE FROM[ML_005_"+versiyon+"_MALIYETHESAP_"+period+"]  where TRCODE IN(15, 515, 590) \r\n" +
 
 
             "--DELETE FROM[ML_005_"+versiyon+"_MALIYETHESAP_"+period+"]    WHERE TRCODE = 12 AND IOCODE = 4   AND ISNULL(EKIMNO,0)= 0  AND ITEMREF  NOT IN(SELECT ITEMREF FROM[ML_005_"+versiyon+"_MALIYETHESAP_"+period+"] WHERE EKIMNO> 0 AND TRCODE IN(13, 513))     \r\n" +
@@ -5554,7 +5613,23 @@ namespace Maliyet
             ",CAST(N'Kaynak hareket miktarını ve maliyet satırının oluşturulma aşamasını kontrol edin.' AS NVARCHAR(300)) AS [Önerilen Kontrol] \r\n" +
             "FROM Satis S LEFT JOIN Kategori K ON K.MALIYETHESAPREF=S.LOGICAREF \r\n" +
             "LEFT JOIN " + logodatabase + ".[dbo].LG_" + firmno + "_ITEMS ITEMS ON ITEMS.LOGICALREF=S.ITEMREF \r\n" +
-            "WHERE ABS(S.MIKTAR)<0.000001 AND ABS(S.TUTAR)>0.01 \r\n";
+            "WHERE ABS(S.MIKTAR)<0.000001 AND ABS(S.TUTAR)>0.01 \r\n" +
+            // D2: TRCODE 590 sayim duzeltmesi satirlari gorunur olsun (kalan tutar sessizce kapanmasin).
+            "UNION ALL \r\n" +
+            "SELECT CAST(CASE WHEN ABS(ISNULL(SD.TUTAR,0))>100000 THEN N'Kritik' ELSE N'Uyarı' END AS NVARCHAR(20)) AS [Önem] \r\n" +
+            ",CAST(CASE WHEN SD.KAYNAKEKIMNO=-4 THEN N'Sayım düzeltmesi (satışlı ekim: SMM kalıntısı)' ELSE N'Sayım düzeltmesi (DS stok 0)' END AS NVARCHAR(100)) AS [Kontrol] \r\n" +
+            ",SD.BRANCH AS [İşyeri],SD.EKIMNO AS [Ekim No],CAST(SD.SAFHA AS NVARCHAR(20)) AS [Safha] \r\n" +
+            ",CAST(ITEMS.NAME AS NVARCHAR(200)) AS [Kalem Adı],CAST(ITEMS.CODE AS NVARCHAR(50)) AS [Kalem Kodu] \r\n" +
+            ",1 AS [Kayıt Sayısı],ABS(ISNULL(SD.MIKTAR,0)) AS [Miktar],CAST(ISNULL(SD.TUTAR,0) AS DECIMAL(20,2)) AS [Maliyet Tutarı] \r\n" +
+            ",CAST(ISNULL(SDK.KategoriTutari,0) AS DECIMAL(20,2)) AS [Kategori Tutarı] \r\n" +
+            ",CAST(NULL AS DECIMAL(20,2)) AS [Tohum Tutarı],CAST(NULL AS DECIMAL(20,2)) AS [Tohum Birim Maliyeti],CAST(NULL AS DECIMAL(20,2)) AS [Tohum Payı %] \r\n" +
+            ",CAST(ABS(ISNULL(SD.TUTAR,0)) AS DECIMAL(20,2)) AS [Fark / Risk Tutarı],SD.LOGICAREF AS [Maliyet Hesap Ref] \r\n" +
+            ",CAST(CASE WHEN SD.KAYNAKEKIMNO=-4 THEN N'Dönem sonu stoku 0 olan satışlı ekimde 507 kullanılabilir tutardan farklı dağılmış (satış katsayısı 1''i aşmış ya da üretim tutarı eksik); fark 590 ile kapatıldı, SMM düzeltilmedi' ELSE N'Dönem sonu stoku 0 olan yarımamulde kalan tutar 515 yerine TRCODE 590 Sayım Düzeltmesi ile kapatıldı; devretmez, SMM''ye girmez' END AS NVARCHAR(300)) AS [Muhtemel Neden] \r\n" +
+            ",CAST(N'Sayım farkını, negatif devri ve sarf/satış katsayısını inceleyin; tutar muhasebede sayım düzeltmesi kalemine alınır.' AS NVARCHAR(300)) AS [Önerilen Kontrol] \r\n" +
+            "FROM " + maliyetTablosu + " SD \r\n" +
+            "OUTER APPLY (SELECT SUM(ISNULL(K2.TUTAR,0)) AS KategoriTutari FROM " + kategoriTablosu + " K2 WHERE K2.MALIYETHESAPREF=SD.LOGICAREF) SDK \r\n" +
+            "LEFT JOIN " + logodatabase + ".[dbo].LG_" + firmno + "_ITEMS ITEMS ON ITEMS.LOGICALREF=SD.ITEMREF \r\n" +
+            "WHERE SD.TRCODE=590 AND ABS(ISNULL(SD.TUTAR,0))>1 \r\n";
 
             return _select;
         }

@@ -119,6 +119,7 @@ namespace Maliyet
             dictsatirtip.Add("J Satış", " and (TRCODE IN (507)    ) AND IOCODE =4");//TRCODE IN (7,8)
             dictsatirtip.Add("K Paz.ve Satış Gid.", " and 1=0 "); // TRCODE NOT IN (7,8)
             dictsatirtip.Add("L Genel Yönetim", " and 1=0 "); // TRCODE NOT IN (7,8)
+            dictsatirtip.Add("L2 Sayım Düzeltmesi", " and TRCODE IN (590) "); // D2: DS stoku 0 olan yarimamulde kalan tutarin kapatilmasi
             //dictsatirtip.Add("Üretime Sarf", "  and (TRCODE IN (512) or TRCODE IN (12)  ) AND IOCODE =4");
             dictsatirtip.Add("M Ds Stok", " and  TRCODE IN (15,515) "); // TRCODE NOT IN (7,8)
            
@@ -135,6 +136,7 @@ namespace Maliyet
             decimal PazarlamaveSatis=0;
             decimal GenelYonetim = 0;
             decimal DsStok = 0;
+            decimal SayimDuzeltme = 0;
 
             var period = dtPeriod.AsEnumerable().Where(p => Convert.ToInt32(p["LOGICALREF"]) == Convert.ToInt32(barRadioComboboxPeriod.EditValue)).FirstOrDefault();
             DataTable dtKategori = Command.ReturnDTable(Sqltext.KategoriListe(period["KOD"].ToString()), "Period");
@@ -157,6 +159,7 @@ namespace Maliyet
                     PazarlamaveSatis = 0;
                     GenelYonetim = 0;
                     DsStok = 0;
+                    SayimDuzeltme = 0;
                     foreach (KeyValuePair<string, string> satirtip in dictsatirtip)
                     {
 
@@ -277,6 +280,11 @@ namespace Maliyet
                                     GenelYonetim = Convert.ToDecimal(dtsonuc2.Rows[0]["TUTAR"]);
                                 }
 
+                                else if (satirtip.Key == "L2 Sayım Düzeltmesi")
+                                {
+                                    SayimDuzeltme = Convert.ToDecimal(dtsonuc2.Rows[0]["TUTAR"]);
+                                }
+
                                 else if (satirtip.Key == "M Ds Stok")
                                 {
                                     DsStok = Convert.ToDecimal(dtsonuc2.Rows[0]["TUTAR"]);
@@ -292,7 +300,7 @@ namespace Maliyet
                     DataRow dr = dtsonuc.NewRow();
                     dr["KATEGORI"] = drkategori[0].ToString();
                     dr["SATIRTIPI"] = "N Fark";
-                    dr["TUTAR"] = dbstok + Satinalma + Operasyon + Durus + EnvanterGiris + EnvanterCikis + Cöp+CimlenmeKaybi + HammaddeSatıs + Satis + PazarlamaveSatis + GenelYonetim - DsStok;
+                    dr["TUTAR"] = dbstok + Satinalma + Operasyon + Durus + EnvanterGiris + EnvanterCikis + Cöp+CimlenmeKaybi + HammaddeSatıs + Satis + PazarlamaveSatis + GenelYonetim + SayimDuzeltme - DsStok;
                     dtsonuc.Rows.Add(dr); 
                 }
                 pivotControlHeader.DataSource = dtsonuc;
