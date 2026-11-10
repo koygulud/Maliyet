@@ -892,9 +892,13 @@ namespace Maliyet
             "BEGIN \r\n" +
             "         \r\n" +
             "		 \r\n" +
+            // 2026-11-10: @ICMALREF her unitede sifirlanir; maliyette karti olmayan unite atlanir
+            // (eskiden onceki unitenin kartina yazilirdi). Karti olmayan unite Veri Girisi Yapilmayan Uniteler raporunda kalir.
+            "SET @ICMALREF = NULL \r\n" +
             "SELECT @ICMALREF =LOGICALREF FROM MALIYET.dbo.ML_005_ICMAL WHERE EMCENTERREF = (SELECT EMCENTER.LOGICALREF FROM GOLDSON.DBO.LG_005_EMCENTER EMCENTER WHERE EMCENTER.CODE=@KAYNAKUNITE) \r\n" +
             " \r\n" +
-            " \r\n" +
+            "IF @ICMALREF IS NOT NULL \r\n" +
+            "BEGIN \r\n" +
             "INSERT INTO  \r\n" +
             "[MALIYET].[dbo].ML_005_ICMAL_PERIOD \r\n" +
             "(ICMALREF,PERIODREF) \r\n" +
@@ -907,6 +911,7 @@ namespace Maliyet
             "(ICMALPERIODREF,EMCENTERREF,HIZMET_MIKTAR) \r\n" +
             "   \r\n" +
             " SELECT  @ICMALPERIDREF, (SELECT EMCENTER.LOGICALREF FROM GOLDSON.DBO.LG_005_EMCENTER EMCENTER WHERE EMCENTER.CODE=[Hedef Ünite Kodu]) ,[Hizmet Miktar] FROM [MALIYET].[dbo].[UNITE_VERI_" + period+ "] WHERE [Hizmet Miktar] >0 AND [Ünite Kodu] =@KAYNAKUNITE \r\n" +
+            "END \r\n" +
             " \r\n" +
             "FETCH NEXT FROM cursor_product INTO @KAYNAKUNITE; \r\n" +
             "END; \r\n" +
